@@ -1,0 +1,82 @@
+{
+  "today": "2026-12-19",
+  "workers": [
+    {
+      "id": "w1",
+      "name": "Jamie Lee"
+    }
+  ],
+  "clients": [
+    {
+      "id": "c1",
+      "name": "Harbour Logistics"
+    },
+    {
+      "id": "c2",
+      "name": "Northline Events"
+    }
+  ],
+  "shifts": [
+    {
+      "id": "s1",
+      "workerId": "w1",
+      "clientId": "c1",
+      "date": "2026-12-19",
+      "start": "06:00",
+      "end": "14:00",
+      "role": "Forklift Operator",
+      "location": "Wiri, Auckland",
+      "notes": "Check in at the dispatch office. Bring your forklift licence and steel-cap boots.",
+      "status": "confirmed"
+    },
+    {
+      "id": "s2",
+      "workerId": "w1",
+      "clientId": "c2",
+      "date": "2026-12-19",
+      "start": "17:30",
+      "end": "21:00",
+      "role": "Event Crew",
+      "location": "Eden Park, Auckland",
+      "notes": "Meet the crew lead at Gate B. Wear a black shirt and closed shoes.",
+      "status": "confirmed"
+    },
+    {
+      "id": "s3",
+      "workerId": "w1",
+      "clientId": "c1",
+      "date": "2026-12-20",
+      "start": "22:00",
+      "end": "06:00",
+      "role": "Warehouse Assistant",
+      "location": "Wiri, Auckland",
+      "notes": "Use the night entrance at Bay 3. Bring a high-visibility vest.",
+      "status": "confirmed"
+    },
+    {
+      "id": "s4",
+      "workerId": "w1",
+      "clientId": "c2",
+      "date": "2026-12-22",
+      "start": "11:00",
+      "end": "16:00",
+      "role": "Event Crew",
+      "location": "Eden Park, Auckland",
+      "notes": "Go to the Gate B reception for your event pass.",
+      "status": "offered",
+      "offerId": "demo-offer"
+    },
+    {
+      "id": "s5",
+      "workerId": "w1",
+      "clientId": "c1",
+      "date": "2026-12-23",
+      "start": "07:00",
+      "end": "15:00",
+      "role": "Forklift Operator",
+      "location": "Wiri, Auckland",
+      "notes": "Report to the dispatch team before entering the loading area.",
+      "status": "confirmed"
+    }
+  ]
+}
