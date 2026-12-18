@@ -17,3 +17,51 @@ final class TodayTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Harbour Logistics"].waitForExistence(timeout: 2))
     }
 }
+
+final class PerformanceUITests: XCTestCase {
+    @MainActor func testProfile() {
+        let app = XCUIApplication()
+        app.launch()
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        app.buttons["My profile"].tap()
+        let meaning = "5 stars · Excellent"
+        XCTAssertTrue(app.staticTexts[meaning].waitForExistence(timeout:5))
+        capture("iOS-History")
+        app.buttons["Raise a concern"].firstMatch.tap()
+        let input = app.descendants(matching:.any)["review-input"].firstMatch
+        XCTAssertTrue(input.waitForExistence(timeout:4))
+        XCTAssertTrue(app.staticTexts[meaning].firstMatch.exists)
+        capture("iOS-Concern")
+        input.tap()
+        input.typeText("Please check the shift.")
+        app.buttons["Submit demo concern"].tap()
+        XCTAssertTrue(app.staticTexts["Under review"].firstMatch.waitForExistence(timeout:4))
+        XCTAssertTrue(app.staticTexts["Please check the shift."].waitForExistence(timeout:4))
+        capture("iOS-Pending")
+        let excluded = app.staticTexts["Excluded from averages"]
+        let reply = app.staticTexts["The briefing was for a different shift. We’ve excluded this rating."]
+        for _ in 0..<3 where !reply.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(excluded.exists)
+        XCTAssertTrue(reply.isHittable)
+        capture("iOS-Excluded")
+        for _ in 0..<4 where !app.buttons["Demo worker"].isHittable { app.swipeDown() }
+        app.buttons["Demo worker"].tap()
+        app.buttons["Sam Patel"].tap()
+        XCTAssertTrue(app.staticTexts["Checked every pallet before dispatch."].waitForExistence(timeout:4))
+        XCTAssertFalse(app.staticTexts["Please check the shift."].exists)
+        capture("iOS-Switch")
+        app.buttons["Demo worker"].tap()
+        app.buttons["Alex Chen"].tap()
+        XCTAssertTrue(app.staticTexts["No ratings yet"].waitForExistence(timeout:4))
+        capture("iOS-Empty")
+        app.buttons["Demo worker"].tap()
+        app.buttons["Sign out of demo"].tap()
+        XCTAssertTrue(app.staticTexts["Signed out"].waitForExistence(timeout:4))
+        XCTAssertFalse(app.staticTexts["Checked every pallet before dispatch."].exists)
+    }
+}

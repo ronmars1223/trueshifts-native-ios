@@ -13,6 +13,8 @@ private let blue = Color(red: 0.07, green: 0.32, blue: 0.80)
 private let navy = Color(red: 0.04, green: 0.11, blue: 0.26)
 
 struct TodayView: View {
+    @StateObject private var ratings = DemoRatings()
+    @State private var showProfile = false
     @State private var roster: Roster?
     @State private var selected = 0
     @State private var scenario: Scenario = .loading
@@ -42,6 +44,11 @@ struct TodayView: View {
                 HStack {
                     Label("True Shifts", systemImage: "calendar.badge.clock").font(.headline)
                     Spacer()
+                    if roster != nil {
+                        Button { showProfile = true } label: {
+                            Image(systemName: "person.crop.circle").font(.title2).frame(width: 44, height: 44)
+                        }.accessibilityLabel("My profile")
+                    }
                     Menu {
                         ForEach(Scenario.allCases, id: \.self) { option in
                             Button(option.rawValue) { reset(option) }
@@ -118,6 +125,7 @@ struct TodayView: View {
             }.padding(.horizontal, 16).padding(.bottom, 32)
         }
         .background(scheme == .dark ? Color.black : Color(red: 0.95, green: 0.97, blue: 1))
+        .sheet(isPresented: $showProfile) { Profile(demo: ratings) }
         .onAppear { if roster == nil { reset(.roster) } }
     }
 

@@ -10,11 +10,14 @@
 		06DB4ED540BE152B79E4B76C /* Roster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896BFCBCD9E5D02E90918369 /* Roster.swift */; };
 		08DE806889D02B85158BC0E7 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 04AF3EF241BE1A1E73A967D5 /* Foundation.framework */; };
 		1AD4BCF7F4F02BFE19B06C81 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 04AF3EF241BE1A1E73A967D5 /* Foundation.framework */; };
+		45FDA79B6E4CEB81E1E62028 /* Performance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8055EBADB35A26003B0241B8 /* Performance.swift */; };
+		656A820D81E9877FDEA51DA3 /* performance.json in Resources */ = {isa = PBXBuildFile; fileRef = CE0FE971AF0989FD7F7AC58D /* performance.json */; };
 		6D6DBE7DAE56823BC0FA7B6C /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62441524E2ACD8F52F9E2AF9 /* App.swift */; };
 		82E41BFFF74D200AF6DE06DD /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 04AF3EF241BE1A1E73A967D5 /* Foundation.framework */; };
 		8909BA551EF8FB59727DF0E7 /* RosterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C9D6824862EB25CF7174A7 /* RosterTests.swift */; };
 		A5AC4B032F0779EF10754AFF /* TodayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F09F2150B2ABE6773055F09 /* TodayTests.swift */; };
 		B71D5D40540EC671BB9E02B1 /* demo.json in Resources */ = {isa = PBXBuildFile; fileRef = BF8A4A4987B5C40644C91C18 /* demo.json */; };
+		E01DE62BC5D6C2D299AE9D11 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB6BADD5E0364D2900EFC61 /* Profile.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,14 +39,17 @@
 
 /* Begin PBXFileReference section */
 		04AF3EF241BE1A1E73A967D5 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		0DB6BADD5E0364D2900EFC61 /* Profile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
 		0F09F2150B2ABE6773055F09 /* TodayTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodayTests.swift; sourceTree = "<group>"; };
 		1DB145B5BDA9B1D05EAE80A0 /* RosterTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RosterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		33C9D6824862EB25CF7174A7 /* RosterTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RosterTests.swift; sourceTree = "<group>"; };
 		3732D241DFC1423D9CC263E6 /* TrueShifts.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TrueShifts.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		62441524E2ACD8F52F9E2AF9 /* App.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		8055EBADB35A26003B0241B8 /* Performance.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Performance.swift; sourceTree = "<group>"; };
 		896BFCBCD9E5D02E90918369 /* Roster.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Roster.swift; sourceTree = "<group>"; };
 		909788E5708F4EDE5F858BAB /* TodayUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TodayUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BF8A4A4987B5C40644C91C18 /* demo.json */ = {isa = PBXFileReference; includeInIndex = 1; path = demo.json; sourceTree = "<group>"; };
+		CE0FE971AF0989FD7F7AC58D /* performance.json */ = {isa = PBXFileReference; includeInIndex = 1; path = performance.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -135,6 +141,9 @@
 				62441524E2ACD8F52F9E2AF9 /* App.swift */,
 				896BFCBCD9E5D02E90918369 /* Roster.swift */,
 				BF8A4A4987B5C40644C91C18 /* demo.json */,
+				8055EBADB35A26003B0241B8 /* Performance.swift */,
+				0DB6BADD5E0364D2900EFC61 /* Profile.swift */,
+				CE0FE971AF0989FD7F7AC58D /* performance.json */,
 			);
 			name = TrueShifts;
 			path = TrueShifts;
@@ -233,6 +242,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B71D5D40540EC671BB9E02B1 /* demo.json in Resources */,
+				656A820D81E9877FDEA51DA3 /* performance.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -259,6 +269,8 @@
 			files = (
 				6D6DBE7DAE56823BC0FA7B6C /* App.swift in Sources */,
 				06DB4ED540BE152B79E4B76C /* Roster.swift in Sources */,
+				45FDA79B6E4CEB81E1E62028 /* Performance.swift in Sources */,
+				E01DE62BC5D6C2D299AE9D11 /* Profile.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -302,7 +314,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 0.1.0;
@@ -320,7 +332,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 0.1.0;
@@ -340,7 +352,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "True Shifts";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -421,7 +433,7 @@
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 0.1.0;
@@ -441,7 +453,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "True Shifts";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -462,7 +474,7 @@
 			buildSettings = {
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 0.1.0;

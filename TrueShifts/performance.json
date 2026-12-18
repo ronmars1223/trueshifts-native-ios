@@ -1,0 +1,95 @@
+[
+  {
+    "today": "2026-12-19",
+    "workers": [
+      {
+        "id": "w1",
+        "name": "Jamie Lee"
+      }
+    ],
+    "performance": [
+      {
+        "id": "a1",
+        "date": "2026-12-19",
+        "client": "Harbour Logistics",
+        "site": "Wiri Depot",
+        "role": "Forklift Operator",
+        "score": 5,
+        "comment": "Clear handover and careful loading throughout the shift."
+      },
+      {
+        "id": "a2",
+        "date": "2026-12-15",
+        "client": "Northline Events",
+        "site": "Eden Park",
+        "role": "Event Crew",
+        "score": 4,
+        "comment": "Kept the team moving during a busy event."
+      },
+      {
+        "id": "a3",
+        "date": "2026-12-10",
+        "client": "Harbour Logistics",
+        "site": "Wiri Depot",
+        "role": "Forklift Operator",
+        "score": 1,
+        "comment": "Did not attend the morning briefing.",
+        "concern": "I was assigned to the afternoon crew.",
+        "decision": "exclude",
+        "response": "The briefing was for a different shift. We’ve excluded this rating."
+      },
+      {
+        "id": "a4",
+        "date": "2026-11-20",
+        "client": "Harbour Logistics",
+        "site": "Wiri Depot",
+        "role": "Forklift Operator",
+        "score": 3,
+        "comment": "Completed the assigned checks.",
+        "concern": "Could you check the additional handover?",
+        "decision": "retain",
+        "response": "We reviewed the handover and kept the original rating."
+      },
+      {
+        "id": "a5",
+        "date": "2026-11-19",
+        "client": "Northline Events",
+        "site": "Eden Park",
+        "role": "Event Crew",
+        "score": 2,
+        "comment": "The closing checklist was incomplete.",
+        "concern": "The checklist was handed to the night team."
+      }
+    ]
+  },
+  {
+    "today": "2026-12-19",
+    "workers": [
+      {
+        "id": "w2",
+        "name": "Sam Patel"
+      }
+    ],
+    "performance": [
+      {
+        "id": "b1",
+        "date": "2026-12-19",
+        "client": "Harbour Logistics",
+        "site": "Wiri Depot",
+        "role": "Forklift Operator",
+        "score": 4,
+        "comment": "Checked every pallet before dispatch."
+      }
+    ]
+  },
+  {
+    "today": "2026-12-19",
+    "workers": [
+      {
+        "id": "w3",
+        "name": "Alex Chen"
+      }
+    ],
+    "performance": []
+  }
+]
