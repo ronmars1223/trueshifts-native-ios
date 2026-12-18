@@ -28,6 +28,7 @@ final class PerformanceUITests: XCTestCase {
             shot.lifetime = .keepAlways
             add(shot)
         }
+        XCTAssertTrue(app.buttons["My profile"].waitForExistence(timeout: 12))
         app.buttons["My profile"].tap()
         let meaning = "5 stars · Excellent"
         XCTAssertTrue(app.staticTexts[meaning].waitForExistence(timeout:5))
@@ -42,10 +43,19 @@ final class PerformanceUITests: XCTestCase {
         app.buttons["Submit demo concern"].tap()
         XCTAssertTrue(app.staticTexts["Under review"].firstMatch.waitForExistence(timeout:4))
         XCTAssertTrue(app.staticTexts["Please check the shift."].waitForExistence(timeout:4))
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.52))
+        func scroll() {
+            from.press(forDuration: 0.12, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.15)
+        }
+        scroll()
         capture("iOS-Pending")
         let excluded = app.staticTexts["Excluded from averages"]
         let reply = app.staticTexts["The briefing was for a different shift. We’ve excluded this rating."]
-        for _ in 0..<3 where !reply.isHittable { app.swipeUp(velocity: .slow) }
+        for _ in 0..<9 {
+            if reply.isHittable && reply.frame.maxY < app.frame.height * 0.92 { break }
+            scroll()
+        }
         XCTAssertTrue(excluded.exists)
         XCTAssertTrue(reply.isHittable)
         capture("iOS-Excluded")

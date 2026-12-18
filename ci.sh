@@ -7,6 +7,6 @@ print(next(d["udid"] for k, devices in json.load(sys.stdin)["devices"].items()
            if "iOS-" in k for d in devices if d["name"].startswith("iPhone")))
 ')
 fi
-xcodebuild test -project TrueShifts.xcodeproj -scheme TrueShifts \
+xcodebuild test -workspace ios/TrueShifts.xcworkspace -configuration Release -scheme TrueShifts \
   -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID" \
   -parallel-testing-enabled NO -derivedDataPath build/DerivedData

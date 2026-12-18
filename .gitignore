@@ -10,3 +10,14 @@ xcuserdata/
 .env*
 GoogleService-Info.plist
 *.xcconfig
+
+node_modules/
+coverage/
+*.log
+.metro-health-check*
+*.jsbundle
+Pods/
+.xcode.env.local
+.cxx/
+*.hprof
+*.xcuserdatad/
