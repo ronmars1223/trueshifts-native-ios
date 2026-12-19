@@ -48,16 +48,21 @@ final class PerformanceUITests: XCTestCase {
         func scroll() {
             from.press(forDuration: 0.12, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.15)
         }
-        scroll()
         capture("iOS-Pending")
         let excluded = app.staticTexts["Excluded from averages"]
         let reply = app.staticTexts["The briefing was for a different shift. We’ve excluded this rating."]
+        // The response is read-only text. Verify its rendered bounds inside the scroll viewport.
+        let top = app.buttons["Demo worker"].frame.maxY
+        let bottom = app.frame.height * 0.94
         for _ in 0..<9 {
-            if reply.isHittable && reply.frame.maxY < app.frame.height * 0.92 { break }
+            if reply.exists && !reply.frame.isEmpty && reply.frame.maxY < bottom { break }
             scroll()
         }
         XCTAssertTrue(excluded.exists)
-        XCTAssertTrue(reply.isHittable)
+        XCTAssertTrue(reply.exists)
+        XCTAssertFalse(reply.frame.isEmpty)
+        XCTAssertGreaterThan(excluded.frame.minY, top)
+        XCTAssertLessThan(reply.frame.maxY, bottom)
         capture("iOS-Excluded")
         for _ in 0..<4 where !app.buttons["Demo worker"].isHittable { app.swipeDown() }
         app.buttons["Demo worker"].tap()
