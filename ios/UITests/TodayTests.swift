@@ -49,8 +49,9 @@ final class PerformanceUITests: XCTestCase {
             from.press(forDuration: 0.12, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.15)
         }
         capture("iOS-Pending")
-        let excluded = app.staticTexts["Excluded from averages"]
-        let reply = app.staticTexts["The briefing was for a different shift. We’ve excluded this rating."]
+        // React Native can expose nested static texts with the same label.
+        let excluded = app.staticTexts["Excluded from averages"].firstMatch
+        let reply = app.staticTexts["The briefing was for a different shift. We’ve excluded this rating."].firstMatch
         // The response is read-only text. Verify its rendered bounds inside the scroll viewport.
         let top = app.buttons["Demo worker"].frame.maxY
         let bottom = app.frame.height * 0.94
