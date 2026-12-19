@@ -9,9 +9,11 @@
     "pods": "cd ios && pod install"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
     "react": "19.2.3",
     "react-native": "0.84.1",
-    "react-native-safe-area-context": "5.6.2"
+    "react-native-safe-area-context": "5.6.2",
+    "react-native-video": "6.20.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
@@ -22,9 +24,9 @@
     "@react-native-community/cli-platform-ios": "20.1.0",
     "@react-native/babel-preset": "0.84.1",
     "@react-native/metro-config": "0.84.1",
+    "@testing-library/react-native": "13.3.3",
     "jest": "^29.6.3",
-    "react-test-renderer": "19.2.3",
-    "@testing-library/react-native": "13.3.3"
+    "react-test-renderer": "19.2.3"
   },
   "engines": {
     "node": ">= 22.11.0"

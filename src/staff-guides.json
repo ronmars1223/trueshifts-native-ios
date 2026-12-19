@@ -1,0 +1,105 @@
+[
+  {
+    "id": "staff-day",
+    "title": "Offers, directions and check-in",
+    "body": "Review the site, times and role before accepting an offer. Use Get directions for the entrance. Check out after each job. If the site changes, check the app again before travelling.",
+    "lesson": {
+      "title": "Plan your shift and find the site",
+      "seconds": 40,
+      "chapters": [
+        [
+          0,
+          "Open My shifts to see your week. The coloured dots mark days with activity."
+        ],
+        [
+          7,
+          "Look for the role on your next shift. Check the client before setting off."
+        ],
+        [
+          14,
+          "Read the start and finish times. Open the details for the full site instructions."
+        ],
+        [
+          22,
+          "Use Get directions to open your map. If only an area is shown, ask the agency for the entrance."
+        ],
+        [
+          31,
+          "Check in when you arrive, if this option is available. Open Inbox to check messages about changed plans."
+        ]
+      ]
+    }
+  },
+  {
+    "id": "staff-hours",
+    "title": "Submit hours for multiple jobs",
+    "body": "Log each finished job separately. Enter actual start, finish and unpaid breaks, then submit hours. If you returned to the same job, use Multiple work periods. Avoid overlapping jobs. Use Correct hours for a returned entry.",
+    "lesson": {
+      "title": "Check hours across jobs",
+      "seconds": 43,
+      "chapters": [
+        [
+          0,
+          "Choose Timesheets to review your work. Use Placement hours for your client jobs."
+        ],
+        [
+          8,
+          "Need action highlights work that needs a response. In review means your hours are waiting for a decision."
+        ],
+        [
+          17,
+          "Filter by week ending to narrow the list. Check the job count for each day."
+        ],
+        [
+          25,
+          "Match each entry to the right client. Use the job number to separate shifts at the same site."
+        ],
+        [
+          34,
+          "Choose View hours to check an existing entry. For missing hours, use Log hours on each finished job."
+        ]
+      ]
+    }
+  },
+  {
+    "id": "staff-dates",
+    "title": "Availability and leave",
+    "body": "Use Availability to offer extra days or report when you cannot work. For leave, open More → Leave. Contact the agency about changes to confirmed work.",
+    "lesson": {
+      "title": "Update your availability",
+      "seconds": 41,
+      "chapters": [
+        [
+          0,
+          "From My shifts, choose Availability. Check your usual days before sending a change."
+        ],
+        [
+          8,
+          "Find Availability changes. Choose Send an update."
+        ],
+        [
+          15,
+          "Check whether you are available or unavailable. Set the first date of the change."
+        ],
+        [
+          23,
+          "Choose the last date, including that day. For part of a day, use specific hours."
+        ],
+        [
+          31,
+          "Add a note and check for overlapping shifts. Send your update. Existing shifts stay until the agency changes them."
+        ]
+      ]
+    }
+  },
+  {
+    "id": "staff-profile",
+    "title": "Finish your profile",
+    "body": "Tap your initials on My shifts to check missing details. Check onboarding for documents or evidence that need review. Profile completion and agency clearance are separate."
+  },
+  {
+    "id": "staff-inbox",
+    "title": "Messages, tasks and alerts",
+    "body": "Check Inbox for agency updates. Use More → Forms for assigned forms and App documents for instructions. If Enable shift alerts appears, tap it and allow notifications on your device."
+  }
+]

@@ -6,6 +6,8 @@ import {createDemo} from './src/demo';
 import {Today} from './src/Today';
 import {Profile} from './src/Profile';
 
+const workspace = 'test-company';
+
 export default function App() {
   const dark = useColorScheme() === 'dark';
   const styles = useMemo(() => theme(dark), [dark]);
@@ -14,14 +16,19 @@ export default function App() {
   const [worker, setWorker] = useState('w1');
 
   useEffect(() => {
-    if (!profile) return;
+    if (!profile || !worker) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       setProfile(false);
       return true;
     });
     return () => back.remove();
-  }, [profile]);
+  }, [profile,worker]);
 
+  function switchWorker(id) {
+    setProfile(!id);
+    setWorker(id);
+  }
+  const active = demo.workers.find(person => person.id === worker);
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <Theme.Provider value={styles}>
@@ -30,10 +37,11 @@ export default function App() {
           <View style={profile ? {display: 'none'} : styles.flex}
             accessibilityElementsHidden={profile}
             importantForAccessibility={profile ? 'no-hide-descendants' : 'auto'}>
-            <Today openProfile={() => setProfile(true)} />
+            {active && <Today key={JSON.stringify([workspace,worker])} workspace={workspace}
+              worker={active} demo={demo} switchWorker={switchWorker} openProfile={() => setProfile(true)} />}
           </View>
           {profile && <Profile demo={demo} worker={worker} setWorker={setWorker}
-            exit={() => setProfile(false)} />}
+            exit={worker ? () => setProfile(false) : undefined} />}
         </SafeAreaView>
       </Theme.Provider>
     </SafeAreaProvider>

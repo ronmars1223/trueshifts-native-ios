@@ -81,3 +81,129 @@ final class PerformanceUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Checked every pallet before dispatch."].exists)
     }
 }
+
+final class LearningUITests: XCTestCase {
+    @MainActor func testLearning() throws {
+        let app = XCUIApplication()
+        app.launch()
+        continueAfterFailure = false
+        func button(_ title: String) -> XCUIElement { app.buttons[title].firstMatch }
+        func tap(_ title: String) {
+            let control = button(title)
+            XCTAssertTrue(control.waitForExistence(timeout: 6), title)
+            control.tap()
+        }
+        func capture(_ label: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "iOS-" + label
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        func text(_ title: String) {
+            XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 6), title)
+        }
+        func startFresh() {
+            let entry = app.buttons.matching(NSPredicate(format: "label ENDSWITH 'guided tour'")).firstMatch
+            XCTAssertTrue(entry.waitForExistence(timeout: 8))
+            if entry.label == "Resume guided tour" {
+                entry.tap()
+                for _ in 0..<5 where button("Next").exists { tap("Next") }
+                tap("Finish")
+            }
+            entry.tap()
+        }
+        func finish() {
+            for _ in 0..<5 where button("Next").exists { tap("Next") }
+            tap("Finish")
+            tap("Replay guided tour")
+            tap("Save & exit")
+        }
+        text("2 shifts")
+        capture("My-shifts")
+        startFresh()
+        tap("Next")
+        tap("Save & exit")
+        app.terminate()
+        app.launch()
+        tap("Resume guided tour")
+        XCTAssertTrue(button("Open instructions").waitForExistence(timeout: 4))
+        capture("Two-jobs")
+        finish()
+        tap("Demo")
+        tap("Alex Chen")
+        text("No shifts on this date")
+        startFresh()
+        tap("Next")
+        tap("Save & exit")
+        tap("Resume guided tour")
+        XCTAssertTrue(button("Open profile").waitForExistence(timeout: 4))
+        capture("Starter")
+        finish()
+    }
+
+    @MainActor func testGuides() throws {
+        let app = XCUIApplication()
+        app.launch()
+        continueAfterFailure = false
+        func button(_ title: String) -> XCUIElement { app.buttons[title].firstMatch }
+        func tap(_ title: String) {
+            let control = button(title)
+            XCTAssertTrue(control.waitForExistence(timeout: 10), title)
+            control.tap()
+        }
+        func capture(_ label: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "iOS-" + label
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        func text(_ title: String) {
+            XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 6), title)
+        }
+        tap("Demo")
+        tap("Alex Chen")
+        tap("More")
+        tap("How to use the app")
+        let search = app.textFields["Search help"].firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        for key in "week ending" { search.typeText(String(key)) }
+        if app.keyboards.buttons["Search"].firstMatch.exists { app.keyboards.buttons["Search"].firstMatch.tap() }
+        capture("Search")
+        XCTAssertEqual(search.value as? String, "week ending")
+        XCTAssertTrue(button("Submit hours for multiple jobs").waitForExistence(timeout: 4))
+        XCTAssertFalse(button("Availability and leave").exists)
+        tap("Submit hours for multiple jobs")
+        let chapter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Play from 17 seconds'")).firstMatch
+        XCTAssertTrue(chapter.waitForExistence(timeout: 8))
+        chapter.tap()
+        let progress = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "(1[7-9]|[23][0-9]) of 43 seconds")).firstMatch
+        XCTAssertTrue(progress.waitForExistence(timeout: 20))
+        tap("Pause video")
+        capture("Chapter")
+        tap("Play video")
+        tap("Demo worker")
+        tap("Jamie Lee")
+        text("2 shifts")
+        XCTAssertFalse(button("Pause video").exists)
+        tap("Videos & guides")
+        tap("Offers, directions and check-in")
+        tap("Play video")
+        tap("Close")
+        text("2 shifts")
+        tap("Demo")
+        tap("Offline")
+        tap("How to use the app")
+        tap("Availability and leave")
+        text("Offline. Follow the written steps below.")
+        XCTAssertFalse(button("Play video").exists)
+        capture("Offline")
+        app.terminate()
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launch()
+        tap("Videos & guides")
+        XCTAssertTrue(app.textFields["Search help"].firstMatch.waitForExistence(timeout: 5))
+        capture("Large-text")
+        try app.performAccessibilityAudit(for: .sufficientElementDescription)
+    }
+}

@@ -122,7 +122,7 @@ export function Profile({demo, worker, setWorker, exit}) {
   return (
     <View style={[s.flex, {width: '100%', maxWidth: 620, alignSelf: 'center'}]}>
       <View style={s.toolbar}>
-        <Button title={reviewing ? 'Cancel' : 'Back'} onPress={reviewing ? store.closeReview : exit} disabled={reviewing && state.busy} />
+        <Button title={reviewing ? 'Cancel' : 'Back'} onPress={reviewing ? store.closeReview : exit} disabled={reviewing ? state.busy : !exit} />
         <Text style={[s.bold, s.flex, {textAlign: 'center'}]}>{reviewing ? 'Raise a concern' : 'My profile'}</Text>
         {!reviewing && worker ?
           <Button title="Refresh" disabled={state.busy} onPress={store.refresh} /> : <View style={{width: 54}} />}

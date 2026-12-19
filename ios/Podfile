@@ -30,5 +30,12 @@ target 'TrueShifts' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+    # The storage resource bundle defaults to iOS 13.4, below Xcode 27's minimum.
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'RNCAsyncStorage-RNCAsyncStorage_resources'
+      target.build_configurations.each do |config|
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
+      end
+    end
   end
 end
