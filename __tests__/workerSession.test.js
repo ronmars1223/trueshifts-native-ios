@@ -1,6 +1,6 @@
-import {createWorkerSession} from '../src/workerSession';
-import {createProfile} from '../src/performance';
-import fixtures from '../src/fixtures/performance.json';
+import {createWorkerSession} from '../src/services/workerSession';
+import {createProfile} from '../src/pages/Profile/performance';
+import fixtures from '../src/demo/fixtures/performance.json';
 
 // Fictional, post-verification adapter results. No live credentials or links.
 function reply(workerId = 'w1', workspaceId = 'first') {

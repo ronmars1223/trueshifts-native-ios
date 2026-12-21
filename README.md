@@ -2,6 +2,35 @@
 
 React Native 0.84.1 with JavaScript. Edit `App.js` and the files in `src/`. The Swift host starts React Native. Each app repository installs and runs independently. Keep changes to the matching JS files, fixtures and tests in sync between repositories.
 
+## Find a page
+
+Start in [src/pages](src/pages). The two apps use the same folder names. Each folder contains the screen and any controls or logic used only by that feature.
+
+| Feature | Main file |
+| --- | --- |
+| My shifts, offers, swaps and changes | [Shifts/Today.js](src/pages/Shifts/Today.js) |
+| Open work and travel | [Shifts/OpenWork.js](src/pages/Shifts/OpenWork.js) and [Shifts/Travel.js](src/pages/Shifts/Travel.js) |
+| Hours and history | [Hours/HoursScreen.js](src/pages/Hours/HoursScreen.js) and [Hours/HoursHistory.js](src/pages/Hours/HoursHistory.js) |
+| Inbox | [Inbox/InboxScreen.js](src/pages/Inbox/InboxScreen.js) |
+| My profile and performance | [Profile/Profile.js](src/pages/Profile/Profile.js) |
+| Onboarding and renewals | [Onboarding/Onboarding.js](src/pages/Onboarding/Onboarding.js) |
+| Internal hours | [InternalHours/InternalHours.js](src/pages/InternalHours/InternalHours.js) |
+| Training | [Training/Training.js](src/pages/Training/Training.js) |
+| Experience and skills passport | [Experience/Experience.js](src/pages/Experience/Experience.js) |
+| Expenses | [Expenses/Expenses.js](src/pages/Expenses/Expenses.js) |
+| Weekly earnings | [WeeklyEarnings/Earnings.js](src/pages/WeeklyEarnings/Earnings.js) |
+| Availability and leave | [AvailabilityLeave/Periods.js](src/pages/AvailabilityLeave/Periods.js) |
+| Pay enquiries | [Pay/Pay.js](src/pages/Pay/Pay.js) |
+| Site actions, documents and forms | [SiteActions/Site.js](src/pages/SiteActions/Site.js) |
+| Incident reports | [IncidentReports/Incident.js](src/pages/IncidentReports/Incident.js) |
+| Guides and tour | [Help/Help.js](src/pages/Help/Help.js) and [Help/Tour.js](src/pages/Help/Tour.js) |
+| Open web backup | [WebBackup/BackupSheet.js](src/pages/WebBackup/BackupSheet.js) |
+
+[App.js](App.js) starts the demo. [Today.js](src/pages/Shifts/Today.js) manages the active route and More menu. [Navigation](src/navigation) contains the tab bar, More screen layout and approval demo page registry.
+
+Use [components](src/components) for reusable UI and motion, [shared](src/shared) for rules used by multiple screens, [services](src/services) for session, storage and notification helpers, and [demo](src/demo) for fictional data and simulated services. Tests live in [__tests__](__tests__).
+
+
 ## Staff ticket review
 
 Open **More** for weekly earnings, availability, leave, hours history, pay, site actions and incident drafts. Try **Demo → Overnight travel** for the optional travel update. See [the review guide](NATIVE-REVIEW.md) for the feature map, fictional examples, local backend tests and remaining release checks. This preview never sends requests to a real agency.
@@ -33,7 +62,7 @@ The preview starts on Jamie's fictional Saturday, 19 December 2026. **My week** 
 - **Open work** supports requesting, withdrawing and accepting urgent cover. **Swaps** includes incoming invitations and requests for eligible confirmed shifts. Requesting a swap leaves the original assignment in place.
 - Resetting, changing demo workers or relaunching resets roster state. Use the Demo menu for Loading, Empty, Offline and Error screens.
 
-`src/rosterDemo.js` simulates the worker service. `src/rosterStore.js` accepts a worker workspace and an async transport. The command builder uses the reviewed offer ID, swap revision or publication and request IDs. A stale or uncertain response triggers a single workspace read. No automatic write retries run. Native 02 approval and authenticated worker sessions are required for hosted use.
+`src/demo/rosterDemo.js` simulates the worker service. `src/pages/Shifts/rosterStore.js` accepts a worker workspace and an async transport. The command builder uses the reviewed offer ID, swap revision or publication and request IDs. A stale or uncertain response triggers a single workspace read. No automatic write retries run. Native 02 approval and authenticated worker sessions are required for hosted use.
 
 ## Native 04 · TS-442A46C548EE
 
@@ -73,15 +102,15 @@ On **My shifts** tap **Start guided tour** or **Videos & guides**. Both are also
 3. Search for “week ending” and choose the multiple jobs lesson. Play from the 17 second cue. Try **All topics**, **Close** and **Demo worker** during playback. Test at large text sizes and with VoiceOver enabled.
 4. Choose **Demo → Offline → How to use the app** for a text-only preview. A failed video also leaves the guide and transcript available.
 
-[Browser release 97ded76](https://github.com/ashleytrice2006/trueshifts/commit/97ded76) supplies the five staff articles and three sets of cues in `src/staff-guides.json`. Only a selected video loads from the Test Company worker origin in `src/learning.js`. Staff articles cover availability, timesheets and Inbox. Add dedicated tour stops for those screens when the native controls exist.
+[Browser release 97ded76](https://github.com/ashleytrice2006/trueshifts/commit/97ded76) supplies the five staff articles and three sets of cues in `src/pages/Help/staff-guides.json`. Only a selected video loads from the Test Company worker origin in `src/pages/Help/learning.js`. Staff articles cover availability, timesheets and Inbox. Add dedicated tour stops for those screens when the native controls exist.
 
 Tour storage contains a step ID or `done` per workspace and worker. The preview uses the fictional workspace `test-company`. On live integration, pass the verified workspace and worker IDs to the keyed screen and use the approved worker origin. The demo menu is for testing only.
 
 ## Live integration still required
 
-The preview uses fictional data in `src/demo.js` and `src/rosterDemo.js`. No hosted sign-in, live worker data or agency submissions are enabled. For Native 04, replace hourDemo.js with the approved worker transport and server snapshots. Use verified workspace and worker scope, the server draft binding and authoritative clock events. Recheck current eligibility and sheet revisions. Keep the demo review and time controls out of live builds.
+The preview uses fictional data in `src/demo/demo.js` and `src/demo/rosterDemo.js`. No hosted sign-in, live worker data or agency submissions are enabled. For Native 04, replace `src/demo/hourDemo.js` with the approved worker transport and server snapshots. Use verified workspace and worker scope, the server draft binding and authoritative clock events. Recheck current eligibility and sheet revisions. Keep the demo review and time controls out of live builds.
 
-- When Native 02 is ready, replace the demo selector and service with a verified session. Bind `createProfile().connect(workerId, send)` in `src/performance.js` to the authenticated worker. The async transport accepts method, path and optional body and returns `{status, data}`.
+- When Native 02 is ready, replace the demo selector and service with a verified session. Bind `createProfile().connect(workerId, send)` in `src/pages/Profile/performance.js` to the authenticated worker. The async transport accepts method, path and optional body and returns `{status, data}`.
 - Use the worker and server date from `GET /api/workspace`. Send only `id` and `concern` to `POST /api/ratings/concern`. Reconcile conflicts or uncertain delivery with one GET. Never automatically replay a concern.
 - Clear all worker state on logout, workspace change or loss of access. Revalidate on resume. Keep private data out of logs, disk caches, saved navigation state and notifications.
 - Verify two Test Company workers on the same assignment, agency responses, duplicate prevention, privacy after switching and VoiceOver on a physical device before closing the ticket.

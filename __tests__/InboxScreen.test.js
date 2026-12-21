@@ -1,12 +1,12 @@
 import React from 'react';
 import {AppState} from 'react-native';
 import {act,fireEvent,render,screen} from '@testing-library/react-native';
-import {Theme,theme} from '../src/ui';
-import {createDemo} from '../src/demo';
-import {createInbox} from '../src/inbox';
-import {Inbox} from '../src/InboxScreen';
+import {Theme,theme} from '../src/components/ui';
+import {createDemo} from '../src/demo/demo';
+import {createInbox} from '../src/pages/Inbox/inbox';
+import {Inbox} from '../src/pages/Inbox/InboxScreen';
 
-jest.mock('../src/staffAlerts',()=>({device:{permission:async()=>false},askPermission:async()=>false}));
+jest.mock('../src/services/staffAlerts',()=>({device:{permission:async()=>false},askPermission:async()=>false}));
 const tap = label => fireEvent.press(screen.getByLabelText(label));
 const flush = () => act(async () => { await Promise.resolve(); });
 function setup() {

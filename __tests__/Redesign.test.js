@@ -2,7 +2,7 @@ import React from 'react';
 import {AccessibilityInfo, Animated} from 'react-native';
 import {act,fireEvent,render,screen} from '@testing-library/react-native';
 import App from '../App';
-import {theme} from '../src/ui';
+import {theme} from '../src/components/ui';
 
 jest.mock('react-native-safe-area-context', () => {
   const {View} = require('react-native');

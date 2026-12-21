@@ -1,12 +1,13 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {MotionProvider, Transition} from './src/Motion';
-import {device} from './src/staffAlerts';
+import {MotionProvider, Transition} from './src/components/Motion';
+import {device} from './src/services/staffAlerts';
 import {AppState, BackHandler, StatusBar, Text, useColorScheme} from 'react-native';
 import {SafeAreaProvider, SafeAreaView, initialWindowMetrics} from 'react-native-safe-area-context';
-import {Button, Theme, theme} from './src/ui';
-import {createDemo} from './src/demo';
-import {Today} from './src/Today';
-import {Profile} from './src/Profile';
+import {Button, Theme, theme} from './src/components/ui';
+import {createDemo} from './src/demo/demo';
+import {Today} from './src/pages/Shifts/Today';
+import {WorkerBackup} from './src/pages/WebBackup/BackupSheet';
+import {Profile} from './src/pages/Profile/Profile';
 
 const workspace = 'test-company';
 
@@ -14,6 +15,7 @@ export default function App() {
   const dark = useColorScheme() === 'dark';
   const styles = useMemo(() => theme(dark), [dark]);
   const [demo] = useState(createDemo);
+  const [backup,showBackup] = useState(false);
   const [tap, setTap] = useState(false);
   const [route, go] = useState('Shifts');
   const profile = route === 'Profile';
@@ -48,6 +50,7 @@ export default function App() {
 
   function changeAccount(id) {
     if (id !== worker) {
+      showBackup(false);
       device?.disable();
       if (!id) go('Profile');
       setTap(false);
@@ -65,6 +68,10 @@ export default function App() {
         <Theme.Provider value={styles}>
           <SafeAreaView style={styles.page} edges={active && !tap ? ['top','left','right'] : undefined}>
             <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
+            {(tap || !active || route !== 'Shifts') && <Text style={[styles.dim,{textAlign:'center',paddingVertical:5,backgroundColor:styles.hero.backgroundColor}]}>
+              True Shifts Demo · Fictional records only
+            </Text>}
+            {backup && !active && <WorkerBackup signedOut close={()=>showBackup(false)}/>}
             {tap && <Transition style={styles.inset}>
               <Text style={styles.title}>Open your inbox</Text>
               <Text style={styles.body}>Live alerts require sign-in. This preview only opens fictional accounts.</Text>
@@ -75,7 +82,7 @@ export default function App() {
             {!tap && (active ?
               <Today key={JSON.stringify([workspace,worker])} workspace={workspace}
                 route={route} go={go} worker={active} demo={demo} switchWorker={switchWorker} changeAccount={changeAccount} /> :
-              <Profile demo={demo} worker={null} setWorker={changeAccount} />)}
+              <Profile demo={demo} openBackup={()=>showBackup(true)} worker={null} setWorker={changeAccount} />)}
           </SafeAreaView>
         </Theme.Provider>
       </MotionProvider>

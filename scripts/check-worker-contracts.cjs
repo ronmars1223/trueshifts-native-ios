@@ -15,10 +15,10 @@ const hook = registerHooks({load(url,context,next) {
   }
   return next(url,context);
 }});
-const {arrivalRequest} = require('../src/operations');
-const {periodRequest,payRequest} = require('../src/staffRequests');
-const {incidentRequest,attachment} = require('../src/siteActions');
-const {inspection,prepareForm} = require('../src/requiredForms');
+const {arrivalRequest} = require('../src/shared/operations');
+const {periodRequest,payRequest} = require('../src/shared/staffRequests');
+const {incidentRequest,attachment} = require('../src/shared/siteActions');
+const {inspection,prepareForm} = require('../src/pages/SiteActions/requiredForms');
 hook.deregister();
 const {seedWorkspace} = backend('data');
 const {initialWorkerProfile} = backend('worker-data');

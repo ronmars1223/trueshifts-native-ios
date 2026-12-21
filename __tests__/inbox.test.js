@@ -1,6 +1,6 @@
-import {createDemo} from '../src/demo';
-import {createInbox,roomKey,jobKey,chatPath,readPath,unread} from '../src/inbox';
-import {alertRegistration} from '../src/staffAlerts';
+import {createDemo} from '../src/demo/demo';
+import {createInbox,roomKey,jobKey,chatPath,readPath,unread} from '../src/pages/Inbox/inbox';
+import {alertRegistration} from '../src/services/staffAlerts';
 
 function setup() {
   const {mail} = createDemo();

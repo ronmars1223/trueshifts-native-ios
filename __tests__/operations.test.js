@@ -1,8 +1,8 @@
-import {arrivalRequest,personalWeek,estimate,schedule} from '../src/operations';
-import {createRosterStore} from '../src/rosterStore';
-import {rosterDemo} from '../src/rosterDemo';
-import {roster} from '../src/roster';
-import {attendance} from '../src/hours';
+import {arrivalRequest,personalWeek,estimate,schedule} from '../src/shared/operations';
+import {createRosterStore} from '../src/pages/Shifts/rosterStore';
+import {rosterDemo} from '../src/demo/rosterDemo';
+import {roster} from '../src/pages/Shifts/roster';
+import {attendance} from '../src/pages/Hours/hours';
 
 const data = () => JSON.parse(JSON.stringify(roster));
 const choice = {state:'late',minutes:30};

@@ -2,7 +2,7 @@ import React from 'react';
 import {render, screen, fireEvent, act} from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {player} from 'react-native-video';
-import {progressKey, searchGuides, tourSteps} from '../src/learning';
+import {progressKey, searchGuides, tourSteps} from '../src/pages/Help/learning';
 import App from '../App';
 import {AccessibilityInfo} from 'react-native';
 

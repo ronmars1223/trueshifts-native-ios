@@ -1,6 +1,6 @@
-import {attendance,bookingJobs,canLog,deliver,review,submission,suggested,workerOrigin} from '../src/hours';
-import {hourDemo} from '../src/hourDemo';
-import {roster} from '../src/roster';
+import {attendance,bookingJobs,canLog,deliver,review,submission,suggested,workerOrigin} from '../src/pages/Hours/hours';
+import {hourDemo} from '../src/demo/hourDemo';
+import {roster} from '../src/pages/Shifts/roster';
 
 const [first,second] = roster.shifts;
 const fields = (job, minutes='0') => ({...suggested(job),breakMinutes:minutes});

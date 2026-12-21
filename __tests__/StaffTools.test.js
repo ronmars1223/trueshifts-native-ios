@@ -1,13 +1,13 @@
 import React from 'react';
 import {render,fireEvent,screen,act} from '@testing-library/react-native';
 import App from '../App';
-import {prepareForm} from '../src/requiredForms';
+import {prepareForm} from '../src/pages/SiteActions/requiredForms';
 
 jest.mock('react-native-safe-area-context', () => {
   const {View} = require('react-native');
   return {SafeAreaProvider:View,SafeAreaView:View};
 });
-jest.mock('../src/hourVault',() => ({
+jest.mock('../src/services/hourVault',() => ({
   receiptId:()=>'fictional-receipt',
   hourVault:() => ({read:async (_,v) => v,write:async () => {}}),
 }));

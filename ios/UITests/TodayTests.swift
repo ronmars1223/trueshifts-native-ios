@@ -560,3 +560,36 @@ final class RedesignUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Request shift"].waitForExistence(timeout: 4))
     }
 }
+
+final class ApprovalDemoTests: XCTestCase {
+    @MainActor func testReviewPages() {
+        let app = XCUIApplication()
+        app.launch()
+        continueAfterFailure = false
+        func tap(_ name: String) {
+            let control = app.buttons[name].firstMatch
+            XCTAssertTrue(control.waitForExistence(timeout: 10), name)
+            for _ in 0..<4 where !control.isHittable { app.swipeUp() }
+            control.tap()
+        }
+        func capture(_ page: String) {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "iOS-" + page
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        for (page, heading) in [("Onboarding","My details"), ("Internal hours","Record internal hours"),
+                                ("Training","Training invitations"), ("Experience","Skills and feedback"),
+                                ("Expenses","Placement expenses")] {
+            tap("More")
+            tap(page)
+            XCTAssertTrue(app.staticTexts[heading].firstMatch.waitForExistence(timeout: 5), page)
+            capture(page)
+        }
+        tap("Shifts")
+        tap("Open web backup")
+        XCTAssertTrue(app.buttons["Open Test Company in browser"].waitForExistence(timeout: 5))
+        capture("Backup")
+        tap("Back to demo")
+    }
+}

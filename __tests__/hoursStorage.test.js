@@ -1,10 +1,10 @@
 import React from 'react';
 import {fireEvent,render,screen} from '@testing-library/react-native';
 import * as Keychain from 'react-native-keychain';
-import {hourVault} from '../src/hourVault';
-import {BookingScanner} from '../src/BookingScanner';
-import {Theme,theme} from '../src/ui';
-import {roster} from '../src/roster';
+import {hourVault} from '../src/services/hourVault';
+import {BookingScanner} from '../src/pages/Hours/BookingScanner';
+import {Theme,theme} from '../src/components/ui';
+import {roster} from '../src/pages/Shifts/roster';
 
 test('protected drafts are scoped to workspace and worker and a swapped record fails closed',async () => {
   const store = new Map();

@@ -1,7 +1,7 @@
-import {inspection,prepareForm} from '../src/requiredForms';
-import {roster} from '../src/roster';
-import {windows,periodRequest,withdrawal,demoStaff,payRequest} from '../src/staffRequests';
-import {siteRequest,incidentRequest,deliverIncident,attachment} from '../src/siteActions';
+import {inspection,prepareForm} from '../src/pages/SiteActions/requiredForms';
+import {roster} from '../src/pages/Shifts/roster';
+import {windows,periodRequest,withdrawal,demoStaff,payRequest} from '../src/shared/staffRequests';
+import {siteRequest,incidentRequest,deliverIncident,attachment} from '../src/shared/siteActions';
 const p = {leave:false,from:roster.today,to:roster.today,zone:'Pacific/Auckland',kind:'unavailable',
   note:'Test',partial:true,start:'13:00',end:'14:00'};
 test('site clock, local conflict, overnight spill and invalid DST times',() => {

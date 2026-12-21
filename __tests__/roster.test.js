@@ -1,7 +1,7 @@
-import {roster, jobs, command, upcoming, directions, addDays, week, shiftTime} from '../src/roster';
+import {roster, jobs, command, upcoming, directions, addDays, week, shiftTime} from '../src/pages/Shifts/roster';
 
-import {createRosterStore} from '../src/rosterStore';
-import {rosterDemo} from '../src/rosterDemo';
+import {createRosterStore} from '../src/pages/Shifts/rosterStore';
+import {rosterDemo} from '../src/demo/rosterDemo';
 
 test('two jobs stay ordered on their local day, overnight ends the next day', () => {
   expect(week).toHaveLength(7);

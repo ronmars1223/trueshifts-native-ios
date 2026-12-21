@@ -1,6 +1,6 @@
-import {createProfile, project, validConcern, ratingLabel, outcome} from '../src/performance';
-import {createDemo} from '../src/demo';
-import fixtures from '../src/fixtures/performance.json';
+import {createProfile, project, validConcern, ratingLabel, outcome} from '../src/pages/Profile/performance';
+import {createDemo} from '../src/demo/demo';
+import fixtures from '../src/demo/fixtures/performance.json';
 
 const [jamie, sam, alex] = fixtures;
 const get = '/api/workspace';
