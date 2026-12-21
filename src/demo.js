@@ -1,3 +1,4 @@
+import {inboxDemo} from './inboxDemo';
 import fixtures from './fixtures/performance.json';
 import {validConcern, outcome} from './performance';
 
@@ -5,6 +6,7 @@ import {validConcern, outcome} from './performance';
 export function createDemo() {
   const records = JSON.parse(JSON.stringify(fixtures));
   return {
+    mail: inboxDemo(records.map(r => r.workers[0])),
     workers: records.map(r => r.workers[0]),
     session(worker) {
       const data = records.find(r => r.workers[0].id === worker);

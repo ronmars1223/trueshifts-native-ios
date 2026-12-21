@@ -49,6 +49,7 @@ test('new starters skip details, two jobs give specific guidance, and unavailabl
 
 test('save, restore per worker, open only safe destinations, finish and replay', async () => {
   render(<App />);
+  await act(async () => {});
   enterTour();
   expect(screen.queryByLabelText('My profile')).toBeNull();
   tap('Next');
@@ -57,6 +58,7 @@ test('save, restore per worker, open only safe destinations, finish and replay',
   expect(AsyncStorage.setItem).toHaveBeenCalledWith(progressKey('test-company','w1'), 'shifts');
   tap('Demo');
   tap('Alex Chen');
+  await act(async () => {});
   expect(screen.queryByText('Harbour Logistics')).toBeNull();
   tap('More');
   tap('How to use the app');
@@ -70,6 +72,7 @@ test('save, restore per worker, open only safe destinations, finish and replay',
   tap('Back');
   tap('Demo');
   tap('Jamie Lee');
+  await act(async () => {});
   tap('Resume guided tour');
   tap('Open instructions');
   expect(screen.getByText(/^Check in at/)).toBeTruthy();
@@ -82,20 +85,22 @@ test('save, restore per worker, open only safe destinations, finish and replay',
   tap('Save & exit');
 });
 
-test('tour on an offered shift cannot accept or decline even through the details action', () => {
+test('tour on an offered shift cannot accept or decline even through the details action', async () => {
   render(<App />);
-  tap('Tuesday, 22 December, 1 shift');
+  await act(async () => {});
+  tap('Tuesday, 22 December, 1 offer');
   enterTour();
   tap('Next');
-  expect(screen.queryByLabelText('Accept demo offer')).toBeNull();
-  expect(screen.queryByLabelText('Decline demo offer')).toBeNull();
+  expect(screen.queryByLabelText('Accept shift')).toBeNull();
+  expect(screen.queryByLabelText('Decline shift')).toBeNull();
   tap('Open instructions');
   expect(screen.getByText('Offer')).toBeTruthy();
-  expect(screen.getByLabelText('Accept demo offer')).toBeEnabled();
+  expect(screen.getByLabelText('Accept shift')).toBeEnabled();
 });
 
-test('filter by cue, load only the selected video, queue a seek, stop on back, close and switch', () => {
+test('filter by cue, load only the selected video, queue a seek, stop on back, close and switch', async () => {
   render(<App />);
+  await act(async () => {});
   tap('Videos & guides');
   const input = screen.getByLabelText('Search help');
   fireEvent.changeText(input, 'xyzzz');
@@ -127,12 +132,14 @@ test('filter by cue, load only the selected video, queue a seek, stop on back, c
   tap('Demo worker');
   expect(screen.getByTestId('lesson-video').props.paused).toBe(true);
   tap('Alex Chen');
+  await act(async () => {});
   expect(screen.queryByTestId('lesson-video')).toBeNull();
   expect(player.pause).toHaveBeenCalledTimes(3);
 });
 
-test('text works without a player on error or offline, and text-only articles never load video', () => {
+test('text works without a player on error or offline, and text-only articles never load video', async () => {
   render(<App />);
+  await act(async () => {});
   tap('Videos & guides');
   tap('Finish your profile');
   expect(screen.queryByTestId('lesson-video')).toBeNull();
@@ -155,6 +162,7 @@ test('accessibility announces the focused control and the position while masking
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
   try {
     render(<App />);
+    await act(async () => {});
     enterTour();
     expect(screen.getByRole('progressbar').props.accessibilityValue).toEqual({min:1, now:1, max:5});
     await act(async () => { await new Promise(resolve => setTimeout(resolve, 180)); });
@@ -167,8 +175,9 @@ test('accessibility announces the focused control and the position while masking
   } finally { announce.mockRestore(); }
 });
 
-test.each(searchGuides('').filter(g => g.lesson))('plays all five cues for $id and clears the search', topic => {
+test.each(searchGuides('').filter(g => g.lesson))('plays all five cues for $id and clears the search', async topic => {
   render(<App />);
+  await act(async () => {});
   tap('Videos & guides');
   fireEvent.changeText(screen.getByLabelText('Search help'), 'no matches here');
   tap('Clear search');

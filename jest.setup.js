@@ -9,3 +9,19 @@ jest.mock('react-native-video', () => {
     return React.createElement(View, props);
   })};
 });
+
+jest.mock('react-native-keychain', () => ({
+  ACCESSIBLE:{}, STORAGE_TYPE:{}, getGenericPassword:jest.fn(async () => false),
+  setGenericPassword:jest.fn(async () => true),
+}));
+jest.mock('react-native-get-random-values', () => ({}));
+jest.mock('@react-native-community/netinfo', () => ({addEventListener:() => () => {}}));
+jest.mock('react-native-vision-camera', () => ({
+  useCameraDevice:() => null, useCameraPermission:() => ({hasPermission:false}), useCodeScanner:() => null,
+}));
+
+// RN's default Jest mock exposes a function where devices report a state string.
+require('react-native').AppState.currentState = 'active';
+
+// Use the system reduced-motion path so presses settle synchronously in component tests.
+jest.spyOn(require('react-native').AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);

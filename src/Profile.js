@@ -1,7 +1,8 @@
 import React, {useState, useEffect, useSyncExternalStore} from 'react';
 import {ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text,
   TextInput, View, useWindowDimensions, useColorScheme} from 'react-native';
-import {Button, Menu, useTheme} from './ui';
+import {Scene, Transition} from './Motion';
+import {Badge,Button,Header, Menu, useTheme} from './ui';
 import {createProfile, outcome, ratingLabel, validConcern} from './performance';
 import {dateText} from './roster';
 
@@ -10,52 +11,49 @@ function Metric({label, stat}) {
   const count = stat.count + (stat.count === 1 ? ' rated shift' : ' rated shifts');
   return <View style={{gap: 6, flexGrow: 1}} accessible
     accessibilityLabel={label + ', ' + (stat.mean ? stat.mean + ' out of 5' : 'No ratings') + ', ' + count}>
-    <Text style={[s.bold, s.pale]}>{label}</Text>
+    <Text style={s.summary}>{label}</Text>
     {stat.mean ?
-      <Text style={[s.big, s.light, {fontSize: 34, fontVariant: ['tabular-nums']}]}>
-        {stat.mean}<Text style={[s.bold, s.pale]}> / 5</Text>
-      </Text> : <Text style={[s.bold, s.light]}>No ratings</Text>}
-    <Text style={[s.dim, s.pale]}>{count}</Text>
+      <Text style={s.figure}>{stat.mean} / 5</Text> : <Text style={s.bold}>No ratings</Text>}
+    <Text style={[s.dim, s.summary]}>{count}</Text>
   </View>;
 }
 
 function Rating({row}) {
   const s = useTheme();
   return <>
-    <Text style={s.dim}>{dateText(row.date, 'history')}</Text>
-    <Text style={s.title}>{row.client}</Text>
+    <View style={[s.between,{flexWrap:'wrap'}]}>
+      <Text style={s.dim}>{dateText(row.date, 'history')}</Text>
+      <Badge text={ratingLabel(row.score).split(' · ')[1]} warm={row.score < 3} accessibilityLabel={ratingLabel(row.score)}/>
+    </View>
+    <Text style={s.bold}>{row.client}</Text>
     <Text style={s.note}>{row.site} · {row.role}</Text>
     <Text accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      style={{color: '#ed9605', fontSize: 21, letterSpacing: 2}}>
+      style={{color:s.star.color, fontSize: 20, letterSpacing: 2}}>
       {'★'.repeat(row.score) + '☆'.repeat(5 - row.score)}
     </Text>
-    <Text accessibilityLabel={ratingLabel(row.score)} style={s.bold}>{ratingLabel(row.score)}</Text>
-    {!!row.comment && <Text style={s.body}>{row.comment}</Text>}
+    {!!row.comment && <Text style={s.note}>{row.comment}</Text>}
   </>;
 }
 
-function History({state, store}) {
+function History({state, store, account}) {
   const s = useTheme();
   const {width, fontScale} = useWindowDimensions();
   const {overall, recent, history} = state.snapshot;
-  const small = (width - 68) / fontScale < 252;
+  const small = (width - 80) / fontScale < 265;
   return <ScrollView contentContainerStyle={s.inset}>
-    <Text accessibilityRole="header" style={s.big}>Shift performance</Text>
-    <View style={[s.hero, {flexDirection: small ? 'column' : 'row', gap: 16}]}>
-      <View pointerEvents="none" style={s.orbit} />
+    <Transition style={[s.hero, {flexDirection: small ? 'column' : 'row', gap: 16}]}>
       <Metric label="Overall" stat={overall} />
-      <View style={{backgroundColor: '#ffffff55', ...(small ? {height: 1} : {width: 1})}} />
+      <View style={{backgroundColor:s.field.borderColor, ...(small ? {height: 1} : {width: 1})}} />
       <Metric label="Last 30 days" stat={recent} />
-    </View>
-    <Text style={s.note}>Only assessed shifts count. A rating stays in your average until the agency excludes it.</Text>
+    </Transition>
     {!!state.notice && <Text accessibilityLiveRegion="polite" style={s.label}>{state.notice}</Text>}
-    {history.length ? <Text accessibilityRole="header" style={s.title}>Rating history and feedback</Text> :
-      <View style={s.card}>
+    {history.length ? <Text accessibilityRole="header" style={[s.title,{marginTop:10}]}>Rating history</Text> :
+      <Transition style={s.card}>
         <Text style={s.title}>No ratings yet</Text>
         <Text style={s.note}>Feedback will appear here after a shift is rated.</Text>
-      </View>}
+      </Transition>}
     {history.map(row => (
-      <View key={row.id} style={s.card}>
+      <Transition key={row.id} style={s.card}>
         <Rating row={row} />
         {outcome(row) ? <>
           <View style={s.line} />
@@ -67,8 +65,11 @@ function History({state, store}) {
           </>}
         </> : <Button title="Raise a concern" type="soft" disabled={state.busy}
           accessibilityHint={row.client + ', ' + dateText(row.date, 'history')} onPress={() => store.review(row.id)} />}
-      </View>
+      </Transition>
     ))}
+    <Text style={s.bold}>Shift performance</Text>
+    <Text style={s.note}>Only assessed shifts count. A rating stays in your average until the agency excludes it.</Text>
+    {account}
   </ScrollView>;
 }
 
@@ -78,7 +79,7 @@ function Review({store, state}) {
   return (
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.inset} automaticallyAdjustKeyboardInsets>
-        <View style={s.card}><Rating row={state.selection} /></View>
+        <Transition style={s.card}><Rating row={state.selection} /></Transition>
         <Text style={s.bold}>What should your agency review?</Text>
         <TextInput testID="review-input" accessibilityLabel="Describe your concern" multiline
           placeholder="Describe your concern" placeholderTextColor={dark ? '#b5c5de' : '#50627c'}
@@ -119,26 +120,27 @@ export function Profile({demo, worker, setWorker, exit}) {
     setWorker(id);
   }
 
+  const account = <Button title="Demo worker" onPress={() => showMenu(true)}>
+    <Text style={s.label}>Demo · {state.snapshot?.name || 'Select worker'} ▾</Text>
+  </Button>;
   return (
     <View style={[s.flex, {width: '100%', maxWidth: 620, alignSelf: 'center'}]}>
-      <View style={s.toolbar}>
-        <Button title={reviewing ? 'Cancel' : 'Back'} onPress={reviewing ? store.closeReview : exit} disabled={reviewing ? state.busy : !exit} />
-        <Text style={[s.bold, s.flex, {textAlign: 'center'}]}>{reviewing ? 'Raise a concern' : 'My profile'}</Text>
-        {!reviewing && worker ?
-          <Button title="Refresh" disabled={state.busy} onPress={store.refresh} /> : <View style={{width: 54}} />}
-      </View>
-      {!reviewing && <Button title="Demo worker" onPress={() => showMenu(true)} style={{alignSelf: 'flex-start', marginLeft: 14}}>
-        <Text style={s.label}>Demo · {state.snapshot?.name || 'Select worker'} ▾</Text>
-      </Button>}
+      <Header title={reviewing ? 'Raise a concern' : 'My profile'} backLabel={reviewing ? 'Cancel' : 'Back'}
+        back={reviewing ? store.closeReview : exit} disabled={reviewing && state.busy}>
+        {!reviewing && !!worker && <Button style={s.toolbarButton} title="Refresh" disabled={state.busy} onPress={store.refresh}><Text style={s.toolbarLabel}>Refresh</Text></Button>}
+      </Header>
       {menu && <Menu title="Demo worker" close={() => showMenu(false)} choose={choose}
         choices={[...demo.workers.map(w => w.name), ...(worker ? ['Sign out of demo'] : [])]} />}
+      <Scene screen={reviewing} style={s.flex}>
       {reviewing ? <Review store={store} state={state} /> :
-        state.snapshot ? <History key={worker} state={state} store={store} /> :
+        state.snapshot ? <History account={account} key={worker} state={state} store={store} /> :
           state.busy ? <ActivityIndicator /> :
             <View style={s.inset}>
               <Text style={s.title}>{worker ? state.notice : 'Signed out'}</Text>
               {worker && <Button title="Try again" type="soft" onPress={() => store.connect(worker, demo.session(worker))} />}
+              {account}
             </View>}
+      </Scene>
     </View>
   );
 }

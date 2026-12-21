@@ -2,6 +2,10 @@
 
 React Native 0.84.1 with JavaScript. Edit `App.js` and the files in `src/`. The Swift host starts React Native. Each app repository installs and runs independently. Keep changes to the matching JS files, fixtures and tests in sync between repositories.
 
+## Staff ticket review
+
+Open **More** for weekly earnings, availability, leave, hours history, pay, site actions and incident drafts. Try **Demo → Overnight travel** for the optional travel update. See [the review guide](NATIVE-REVIEW.md) for the feature map, fictional examples, local backend tests and remaining release checks. This preview never sends requests to a real agency.
+
 ## Run on macOS
 
 Use Node.js 22.11+ and npm. Install Xcode with an iOS 17+ simulator and CocoaPods. Use the workspace at `ios/TrueShifts.xcworkspace` when opening Xcode.
@@ -19,9 +23,40 @@ To pick a simulator, use `npm run ios -- --simulator "iPhone 17e"` with a name i
 
 The CLI normally opens Metro. If needed, run `npm start` in a separate terminal in this repository. Stop Metro with Control-C before switching repositories, since both use port 8081. The preview uses `example.trueshifts.preview` and build 4. Use a test device for development.
 
-## My shifts
+## Native 03 · TS-ACA643CFFE9B
 
-The Demo menu lets you reset the roster or try Loading, Empty, Offline and Error. Expand Site instructions. Saturday 19 December has two clients, Sunday an overnight job, Monday no jobs and Tuesday a local offer.
+The preview starts on Jamie's fictional Saturday, 19 December 2026. **My week** groups shifts by the worksite start date. Tap **Site instructions** for entrance details, directions and any shared contact. Directions open the system handler for Apple Maps or Google Maps. Demo contacts are fictional.
+
+- Check both Saturday clients and Sunday's overnight job. Use the arrows for seven-day jumps and **Today** to return.
+- In **Offers**, accept Tuesday's shift and decline Thursday's. Confirm the decline, then check **Upcoming** and **Changes**.
+- Choose **Demo → Roster** to reset. Choose **Demo → Fill next offer elsewhere** and tap **Accept shift** on the first offer to exercise conflict recovery. Choose **Demo → Cancel next offer** to remove the remaining action. **Change next shift** updates the start time.
+- **Open work** supports requesting, withdrawing and accepting urgent cover. **Swaps** includes incoming invitations and requests for eligible confirmed shifts. Requesting a swap leaves the original assignment in place.
+- Resetting, changing demo workers or relaunching resets roster state. Use the Demo menu for Loading, Empty, Offline and Error screens.
+
+`src/rosterDemo.js` simulates the worker service. `src/rosterStore.js` accepts a worker workspace and an async transport. The command builder uses the reviewed offer ID, swap revision or publication and request IDs. A stale or uncertain response triggers a single workspace read. No automatic write retries run. Native 02 approval and authenticated worker sessions are required for hosted use.
+
+## Native 04 · TS-442A46C548EE
+
+Open **My shifts → Hours** as Jamie. This is a fictional clock and a local agency simulation. No Test Company credentials are used. Run npm ci and npm run pods after pulling dependency changes, then rebuild the app.
+
+1. Start with **Hours → Demo → Reset demo hours** only if you want to clear this demo worker’s saved entries and review history. Open **Scan QR → Use demo QR** or scan a matching site code. Review the assigned job before confirming check-in. Camera access is optional and check-in uses no location permission.
+2. Check out. The demo records the scheduled start and finish. **Demo → Finish demo day** enables logging for other finished assignments. Enter actual local times, unpaid break minutes and notes. Choose **Save draft** to keep an editable copy.
+3. Choose **Demo → Drop next reply**, submit the first job with a 30-minute break and restart. Reopen Hours. **Reconnect** retries the original submission ID. Submit the second job with zero break. **Agency review** should show 11 hours, two jobs and two receipts.
+4. Return the first job and correct the break to 45 minutes. The total becomes 10 hours 45 minutes. This new submission gets a third receipt. The other job and its receipt stay unchanged.
+
+The demo vault uses react-native-keychain per workspace and worker. Hours intentionally survive restart, unlike the roster fixtures. Pending copies are immutable and retry when Hours opens online, reconnects or the worker retries. Drafts and validation errors require review. Clock events require connectivity. QR input is matched in memory against the test worker origin, booking and day. No QR payload is sent to a navigation target.
+
+The HoursUITests scenario terminates the simulator app and relaunches it to check recovery. The UI test resets the selected fictional worker’s hours. Use a dedicated preview device.
+
+## Native 05 · TS-EE92938FEC63
+
+Tap **Inbox** on My shifts. Read the site briefing and acknowledge it explicitly. Marking notices read leaves required confirmations pending.
+
+In **Chats**, start a job chat as Jamie, then switch to Sam using the name menu and reply. From the open room choose **Agency reply** to simulate a foreground update. Keep typing while it arrives. Choose Alex to see the unassigned case. Choose **Replace Sam with Alex** to simulate reassignment. Sam loses access and Alex gets a new conversation with no inherited posts. Relaunching resets the fictional mail service.
+
+Drafts live in memory within the account and conversation. Foreground checks run every four seconds while Inbox is visible. The preview uses a local service with the browser payloads for chat and notice actions. Delivery errors never automatically resend messages.
+
+**Alerts** supports explicit notification permission and a generic local test. No remote tokens are registered by this preview. Real delivery needs the approved Native 02 session, provider provisioning, server registration and dispatch. The demo account chooser on notification entry must be replaced by the verified worker flow before release. Use a test install and never enter real staff data.
 
 ## Native 10 · TS-F0A23FC1287B
 
@@ -44,7 +79,7 @@ Tour storage contains a step ID or `done` per workspace and worker. The preview 
 
 ## Live integration still required
 
-The preview uses fictional data in `src/demo.js`. No hosted sign-in, live worker data or agency submissions are enabled.
+The preview uses fictional data in `src/demo.js` and `src/rosterDemo.js`. No hosted sign-in, live worker data or agency submissions are enabled. For Native 04, replace hourDemo.js with the approved worker transport and server snapshots. Use verified workspace and worker scope, the server draft binding and authoritative clock events. Recheck current eligibility and sheet revisions. Keep the demo review and time controls out of live builds.
 
 - When Native 02 is ready, replace the demo selector and service with a verified session. Bind `createProfile().connect(workerId, send)` in `src/performance.js` to the authenticated worker. The async transport accepts method, path and optional body and returns `{status, data}`.
 - Use the worker and server date from `GET /api/workspace`. Send only `id` and `concern` to `POST /api/ratings/concern`. Reconcile conflicts or uncertain delivery with one GET. Never automatically replay a concern.

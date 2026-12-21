@@ -1,7 +1,9 @@
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {AccessibilityInfo, AppState, BackHandler, ScrollView, Text, TextInput, View, useColorScheme} from 'react-native';
 import Video from 'react-native-video';
-import {Button, Menu, useTheme} from './ui';
+import {Scene, Transition} from './Motion';
+import {Icon} from './Icon';
+import {Button, Header, Menu, useTheme} from './ui';
 import {searchGuides, time, videoSource} from './learning';
 
 function Guide({topic, offline, scroll, choosing}) {
@@ -110,37 +112,42 @@ export function Help({tour, start, close, offline, demo, switchWorker}) {
 
   return <View style={[s.flex, {width: '100%', maxWidth: 620, alignSelf: 'center'}]}
     onAccessibilityEscape={back}>
-    <View style={[s.toolbar, {justifyContent: 'space-between', flexWrap: 'wrap'}]}>
-      {topic && <Button title="All topics" onPress={back} />}
-      <Button title="Demo worker" onPress={() => show(true)} />
-      <Button title="Close" onPress={close} />
-    </View>
+    <Header title="How to use the app" back={back} backLabel={topic ? 'All topics' : 'Back'}>
+      <Button title="Close" style={s.toolbarButton} onPress={close}><Text style={s.toolbarLabel}>Close</Text></Button>
+    </Header>
     {menu && <Menu title="Demo worker" choices={[...demo.workers.map(w => w.name), 'Sign out of demo']}
       close={() => show(false)} choose={name => switchWorker(demo.workers.find(w => w.name === name)?.id || null)} />}
+    <Scene screen={topic?.id} style={s.flex}>
     <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
       ref={scroll} contentContainerStyle={s.inset}>
-      {topic ? <Guide key={topic.id} topic={topic} offline={offline} scroll={scroll} choosing={menu} /> :
+      {topic ? <Transition><Guide key={topic.id} topic={topic} offline={offline} scroll={scroll} choosing={menu} /></Transition> :
         <>
-          <Text style={s.big} accessibilityRole="header">How to use the app</Text>
           <Button title={tour.label} type="primary" onPress={start} />
-          <Text style={s.title} accessibilityRole="header">Videos & guides</Text>
-          <TextInput style={[s.field, {minHeight: 50}]} accessibilityLabel="Search help" placeholder="Search by task"
+          <View style={[s.row,s.field,{minHeight:52,paddingVertical:0}]}>
+            <Icon name="Search" color={s.note.color} size={20}/>
+          <TextInput style={[s.flex,s.body,{color:s.bold.color,fontSize:16,minHeight:50}]} accessibilityLabel="Search help" placeholder="Search by task"
             ref={search} defaultValue={previousSearch.current} autoCapitalize="none" onChangeText={setQuery} maxLength={100} returnKeyType="search" autoCorrect={false}
             placeholderTextColor={dark ? '#b5c5de' : '#50627c'} />
+          </View>
           {!!query && <View style={[s.between,{flexWrap:'wrap'}]}>
             <Text accessibilityLiveRegion="polite" style={s.note}>{matches.length ? matches.length + ' found' : 'No matches. Try a shorter search.'}</Text>
             <Button title="Clear search" onPress={() => {search.current?.clear(); setQuery('');}} />
           </View>}
           {matches.map(item => {
             const detail = item.lesson && !offline ? 'Video · ' + time(item.lesson.seconds) : 'Written guide';
-            return <Button title={item.title} key={item.id} accessibilityHint={detail}
-              style={[s.card, {alignItems: 'stretch', paddingHorizontal: 18, gap: 6}]} onPress={() => {previousSearch.current = query; select(item);}}>
-              <Text style={s.bold}>{item.title}</Text>
-              <Text style={s.label}>{detail}   ›</Text>
+            return <Button card title={item.title} key={item.id} accessibilityHint={detail}
+              style={[s.card,s.row,{paddingHorizontal:16,paddingVertical:16}]} onPress={() => {previousSearch.current = query; select(item);}}>
+              <View style={[s.flex,{gap:3}]}>
+                <Text style={[s.bold,{fontSize:16}]}>{item.title}</Text>
+                <Text style={s.note}>{detail}</Text>
+              </View>
+              <Icon name="Next" size={18} color={s.active.color}/>
             </Button>;
           })}
           <Text style={s.note}>For help with a booking, a timesheet or a password reset, contact your agency.</Text>
         </>}
+      <Button title="Demo worker" onPress={() => show(true)}/>
     </ScrollView>
+    </Scene>
   </View>;
 }

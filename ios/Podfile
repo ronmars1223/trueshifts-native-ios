@@ -5,6 +5,8 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
+$VCEnableLocation = false
+$VCEnableFrameProcessors = false
 platform :ios, '17.0'
 prepare_react_native_project!
 
@@ -30,9 +32,9 @@ target 'TrueShifts' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
-    # The storage resource bundle defaults to iOS 13.4, below Xcode 27's minimum.
+    # These resource bundles default to versions below Xcode 27's minimum.
     installer.pods_project.targets.each do |target|
-      next unless target.name == 'RNCAsyncStorage-RNCAsyncStorage_resources'
+      next unless %w[RNCAsyncStorage-RNCAsyncStorage_resources RNSVG-RNSVGFilters].include?(target.name)
       target.build_configurations.each do |config|
         config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
       end

@@ -53,8 +53,8 @@ final class PerformanceUITests: XCTestCase {
         let excluded = app.staticTexts["Excluded from averages"].firstMatch
         let reply = app.staticTexts["The briefing was for a different shift. We’ve excluded this rating."].firstMatch
         // The response is read-only text. Verify its rendered bounds inside the scroll viewport.
-        let top = app.buttons["Demo worker"].frame.maxY
-        let bottom = app.frame.height * 0.94
+        let top = app.buttons["Refresh"].frame.maxY
+        let bottom = app.buttons["Profile"].frame.minY
         for _ in 0..<9 {
             if reply.exists && !reply.frame.isEmpty && reply.frame.maxY < bottom { break }
             scroll()
@@ -65,7 +65,7 @@ final class PerformanceUITests: XCTestCase {
         XCTAssertGreaterThan(excluded.frame.minY, top)
         XCTAssertLessThan(reply.frame.maxY, bottom)
         capture("iOS-Excluded")
-        for _ in 0..<4 where !app.buttons["Demo worker"].isHittable { app.swipeDown() }
+        for _ in 0..<4 where !app.buttons["Demo worker"].isHittable { app.swipeUp() }
         app.buttons["Demo worker"].tap()
         app.buttons["Sam Patel"].tap()
         XCTAssertTrue(app.staticTexts["Checked every pallet before dispatch."].waitForExistence(timeout:4))
@@ -205,5 +205,358 @@ final class LearningUITests: XCTestCase {
         XCTAssertTrue(app.textFields["Search help"].firstMatch.waitForExistence(timeout: 5))
         capture("Large-text")
         try app.performAccessibilityAudit(for: .sufficientElementDescription)
+    }
+}
+
+final class RosterUITests: XCTestCase {
+    @MainActor func testRoster() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        func tap(_ label: String) {
+            let control = app.buttons[label].firstMatch
+            XCTAssertTrue(control.waitForExistence(timeout: 8), label)
+            control.tap()
+        }
+        func text(_ label: String) {
+            XCTAssertTrue(app.staticTexts[label].firstMatch.waitForExistence(timeout: 6), label)
+        }
+        func capture(_ label: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "iOS-" + label
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        text("2 shifts")
+        text("Harbour Logistics")
+        text("Northline Events")
+        capture("Today")
+        app.swipeUp()
+        capture("Two-clients")
+        app.swipeDown()
+        tap("Site instructions")
+        text("On-site contact")
+        app.swipeUp()
+        capture("Arrival")
+        app.swipeDown()
+        tap("Sunday, 20 December, 1 shift")
+        text("22:00 – 06:00 (+1 day)")
+        capture("Overnight")
+        tap("Offers")
+        tap("Accept shift")
+        text("Shift confirmed")
+        capture("Accepted")
+        tap("Decline shift")
+        tap("Confirm decline shift")
+        text("Shift declined")
+        text("No offers awaiting a reply")
+        capture("Declined")
+        tap("Demo")
+        tap("Roster")
+        tap("Demo")
+        tap("Fill next offer elsewhere")
+        tap("Accept shift")
+        text("This shift changed or is no longer available. Roster refreshed.")
+        capture("Filled")
+        tap("Demo")
+        tap("Cancel next offer")
+        text("Shift cancelled")
+        text("No offers awaiting a reply")
+        XCTAssertFalse(app.buttons["Accept shift"].firstMatch.exists)
+        capture("Cancelled")
+        tap("Changes")
+        text("Offer filled elsewhere")
+        capture("Changes")
+        tap("Open work")
+        tap("Request shift")
+        tap("Confirm request shift")
+        text("Sent for review")
+        capture("Open-work")
+        tap("Swaps")
+        tap("Accept swap")
+        tap("Confirm accept swap")
+        text("Shift confirmed")
+        capture("Swaps")
+    }
+}
+
+final class HoursUITests: XCTestCase {
+    @MainActor func testHours() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 10), label)
+            button.tap()
+        }
+        func text(_ label: String) {
+            XCTAssertTrue(app.staticTexts[label].firstMatch.waitForExistence(timeout: 8), label)
+        }
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "iOS-Hours-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        tap("Hours")
+        text("Harbour Logistics")
+        tap("Demo")
+        tap("Reset demo hours")
+        tap("Clear demo hours")
+        tap("Scan QR")
+        tap("Use demo QR")
+        capture("QR")
+        tap("Review job 2701 · Forklift Operator")
+        tap("Confirm check in")
+        text("In 06:00 · On shift")
+        capture("Clock")
+        tap("Check out")
+        tap("Confirm check out")
+        tap("Demo")
+        tap("Finish demo day")
+        tap("Demo")
+        tap("Drop next reply")
+        tap("Log hours")
+        tap("30 min")
+        text("Worked · 7h 30m")
+        capture("Break")
+        tap("Submit hours")
+        text("Waiting for receipt")
+        capture("Pending")
+        app.terminate()
+        app.launch()
+        tap("Hours")
+        text("Waiting for receipt")
+        capture("Restart")
+        tap("Reconnect")
+        text("7h 30m in review")
+        tap("Log hours")
+        tap("Submit hours")
+        text("11h 00m in review")
+        tap("Agency review")
+        text("2 timesheets · 2 receipts")
+        capture("Review")
+        tap("Return for correction")
+        text("Returned for correction")
+        capture("Return")
+        tap("Correct hours")
+        tap("45 min")
+        tap("Submit hours")
+        text("10h 45m in review")
+        capture("Corrected")
+    }
+}
+
+final class InboxUITests: XCTestCase {
+    @MainActor func testInbox() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 8), label)
+            button.tap()
+        }
+        func text(_ label: String) {
+            XCTAssertTrue(app.staticTexts[label].firstMatch.waitForExistence(timeout: 9), label)
+        }
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "iOS-Inbox-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        let job = "Job 2701 · Harbour Logistics"
+        func send(_ body: String) {
+            let input = app.textViews.firstMatch
+            XCTAssertTrue(input.waitForExistence(timeout: 6))
+            input.tap()
+            input.typeText(body)
+            tap("Send")
+        }
+        tap("Inbox")
+        XCTAssertTrue(app.buttons["Open Site briefing"].waitForExistence(timeout: 6))
+        capture("Notices")
+        tap("Open Site briefing")
+        tap("Acknowledge announcement")
+        text("Acknowledged")
+        capture("Acknowledged")
+        tap("Back")
+        tap("Chats")
+        tap("Start job chat")
+        tap(job + " · 2 crew")
+        send("Meet at dispatch")
+        tap("Demo worker")
+        tap("Sam Patel")
+        tap("Chats")
+        capture("Unread")
+        tap(job)
+        text("Meet at dispatch")
+        send("On my way")
+        tap(job)
+        tap("Demo worker")
+        tap("Agency reply")
+        text("Thanks, your message reached the agency.")
+        capture("Crew")
+        tap("Demo worker")
+        tap("Alex Chen")
+        tap("Chats")
+        tap("Start job chat")
+        text("No eligible jobs. At least two confirmed crew members are required.")
+        capture("Unassigned")
+        tap("Demo worker")
+        tap("Replace Sam with Alex")
+        tap(job + " · 2 crew")
+        XCTAssertFalse(app.staticTexts["Meet at dispatch"].exists)
+        capture("Replacement")
+        tap("Alerts")
+        text("Private alerts")
+        capture("Alerts")
+    }
+}
+
+final class ReviewUITests: XCTestCase {
+    @MainActor func testReview() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleInterfaceStyle","Dark","-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryXL"]
+        app.launch()
+        func tap(_ label: String) {
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 8), label)
+            for _ in 0..<5 where !button.isHittable { app.swipeUp() }
+            button.tap()
+        }
+        func text(_ label: String) {
+            XCTAssertTrue(app.staticTexts[label].firstMatch.waitForExistence(timeout: 9), label)
+        }
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "iOS-Review-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        tap("My profile")
+        text("Rating history")
+        capture("Performance")
+        tap("Back")
+        tap("Inbox")
+        XCTAssertTrue(app.buttons["Open Site briefing"].waitForExistence(timeout: 6))
+        capture("Inbox")
+        tap("Back")
+        tap("More")
+        tap("Weekly earnings")
+        capture("Earnings")
+        tap("Back")
+        tap("More")
+        tap("Availability")
+        capture("Availability")
+        tap("Submit availability")
+        text("Unavailable · Awaiting review")
+        capture("AvailabilitySent")
+        tap("Back")
+        tap("More")
+        tap("Leave")
+        capture("Leave")
+        tap("Submit request")
+        text("Annual holiday · Awaiting review")
+        capture("LeaveSent")
+        tap("Back")
+        tap("More")
+        tap("Pay")
+        capture("Pay")
+        tap("Back")
+        tap("More")
+        tap("Site actions")
+        tap("Yes")
+        capture("Required")
+        tap("Submit form")
+        tap("Open document")
+        tap("I have read this version")
+        tap("Open equipment")
+        tap("Confirm equipment receipt")
+        capture("Read")
+        tap("Back")
+        tap("More")
+        tap("Incident reports")
+        text("Draft · Not submitted")
+        capture("Incident")
+        tap("Back")
+        tap("Demo")
+        tap("Overnight travel")
+        tap("Running late")
+        tap("45 min")
+        capture("Travel")
+        tap("Share status")
+        text("Travel update shared")
+        capture("Shared")
+        app.swipeUp()
+        capture("ETA")
+        tap("Clear update")
+        tap("Confirm clear")
+        text("Travel update cleared")
+    }
+}
+
+final class RedesignUITests: XCTestCase {
+    @MainActor func testDestinationsAndFilters() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launch()
+        func tap(_ name: String) {
+            let button = app.buttons[name].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 6), name)
+            button.tap()
+        }
+        func capture(_ name: String) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "Redesign-" + name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+        XCTAssertTrue(app.staticTexts["2 shifts"].waitForExistence(timeout: 12))
+        capture("01-My-shifts")
+        tap("Open work")
+        XCTAssertTrue(app.buttons["Request shift"].waitForExistence(timeout: 5))
+        capture("02-Open-work")
+        tap("Filter")
+        tap("Apply filter")
+        tap("Nearby")
+        XCTAssertFalse(app.buttons["Accept cover"].exists)
+        XCTAssertTrue(app.buttons["Request shift"].exists)
+        tap("Inbox")
+        tap("All notices")
+        tap("All types")
+        let choices = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Shifts'"))
+        XCTAssertTrue(app.buttons["Apply filter"].waitForExistence(timeout: 4))
+        // The sheet shares a label with the underlying Shifts tab.
+        let choice = choices.allElementsBoundByIndex.first { $0.isHittable && $0.frame.midY < app.frame.height * 0.9 }
+        XCTAssertNotNil(choice)
+        choice?.tap()
+        capture("03-Inbox-filter")
+        tap("Apply filter")
+        XCTAssertTrue(app.buttons["Open Shift confirmed"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.buttons["Open Site briefing"].exists)
+        tap("Hours")
+        XCTAssertTrue(app.buttons["Scan QR"].waitForExistence(timeout: 6))
+        capture("04-Hours")
+        tap("More")
+        tap("Availability")
+        XCTAssertTrue(app.buttons["Unavailable"].isSelected)
+        capture("05-Availability")
+        tap("More")
+        tap("Site actions")
+        XCTAssertFalse(app.buttons["Submit form"].isEnabled)
+        capture("06-Site-actions")
+        tap("Profile")
+        XCTAssertTrue(app.staticTexts["Rating history"].waitForExistence(timeout: 5))
+        capture("07-Profile")
+        tap("More")
+        tap("How to use the app")
+        XCTAssertTrue(app.buttons["Finish your profile"].waitForExistence(timeout: 5))
+        capture("08-Help")
+        tap("Shifts")
+        XCTAssertTrue(app.buttons["Request shift"].waitForExistence(timeout: 4))
     }
 }

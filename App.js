@@ -1,7 +1,9 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {BackHandler, StatusBar, useColorScheme, View} from 'react-native';
+import {MotionProvider, Transition} from './src/Motion';
+import {device} from './src/staffAlerts';
+import {AppState, BackHandler, StatusBar, Text, useColorScheme} from 'react-native';
 import {SafeAreaProvider, SafeAreaView, initialWindowMetrics} from 'react-native-safe-area-context';
-import {Theme, theme} from './src/ui';
+import {Button, Theme, theme} from './src/ui';
 import {createDemo} from './src/demo';
 import {Today} from './src/Today';
 import {Profile} from './src/Profile';
@@ -12,38 +14,71 @@ export default function App() {
   const dark = useColorScheme() === 'dark';
   const styles = useMemo(() => theme(dark), [dark]);
   const [demo] = useState(createDemo);
-  const [profile, setProfile] = useState(false);
+  const [tap, setTap] = useState(false);
+  const [route, go] = useState('Shifts');
+  const profile = route === 'Profile';
   const [worker, setWorker] = useState('w1');
 
   useEffect(() => {
     if (!profile || !worker) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      setProfile(false);
+      go('Shifts');
       return true;
     });
     return () => back.remove();
   }, [profile,worker]);
 
-  function switchWorker(id) {
-    setProfile(!id);
+  useEffect(() => {
+    if (!device) return;
+    let active = true;
+    async function check() {
+      if (AppState.currentState !== 'active') return;
+      try {
+        if (await device.takeTap() && active) {
+          go('Shifts');
+          setTap(true);
+        }
+      } catch {}
+    }
+    check();
+    const sub = AppState.addEventListener('change',check);
+    const timer = setInterval(check,1500);
+    return () => { active = false; sub.remove(); clearInterval(timer); };
+  },[]);
+
+  function changeAccount(id) {
+    if (id !== worker) {
+      device?.disable();
+      if (!id) go('Profile');
+      setTap(false);
+    }
     setWorker(id);
+  }
+  function switchWorker(id) {
+    go(id ? 'Shifts' : 'Profile');
+    changeAccount(id);
   }
   const active = demo.workers.find(person => person.id === worker);
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <Theme.Provider value={styles}>
-        <SafeAreaView style={styles.page}>
-          <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-          <View style={profile ? {display: 'none'} : styles.flex}
-            accessibilityElementsHidden={profile}
-            importantForAccessibility={profile ? 'no-hide-descendants' : 'auto'}>
-            {active && <Today key={JSON.stringify([workspace,worker])} workspace={workspace}
-              worker={active} demo={demo} switchWorker={switchWorker} openProfile={() => setProfile(true)} />}
-          </View>
-          {profile && <Profile demo={demo} worker={worker} setWorker={setWorker}
-            exit={worker ? () => setProfile(false) : undefined} />}
-        </SafeAreaView>
-      </Theme.Provider>
+      <MotionProvider>
+        <Theme.Provider value={styles}>
+          <SafeAreaView style={styles.page} edges={active && !tap ? ['top','left','right'] : undefined}>
+            <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
+            {tap && <Transition style={styles.inset}>
+              <Text style={styles.title}>Open your inbox</Text>
+              <Text style={styles.body}>Live alerts require sign-in. This preview only opens fictional accounts.</Text>
+              {demo.workers.map(person => <Button key={person.id} type="soft" title={'Open demo as ' + person.name}
+                onPress={() => { changeAccount(person.id); setTap(false); go('Inbox'); }} />)}
+              <Button title="Cancel" onPress={() => setTap(false)} />
+            </Transition>}
+            {!tap && (active ?
+              <Today key={JSON.stringify([workspace,worker])} workspace={workspace}
+                route={route} go={go} worker={active} demo={demo} switchWorker={switchWorker} changeAccount={changeAccount} /> :
+              <Profile demo={demo} worker={null} setWorker={changeAccount} />)}
+          </SafeAreaView>
+        </Theme.Provider>
+      </MotionProvider>
     </SafeAreaProvider>
   );
 }
