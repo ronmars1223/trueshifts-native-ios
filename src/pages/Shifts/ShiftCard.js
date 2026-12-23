@@ -47,6 +47,14 @@ function Arrival({job, client}) {
   </>;
 }
 
+function DetailRow({icon,children}) {
+  const s = useTheme();
+  return <View style={[s.row,{alignItems:'flex-start'}]}>
+    <View style={{paddingTop:2}}><Icon name={icon} color={s.dim.color} size={16}/></View>
+    <Text style={[s.note,s.flex]}>{children}</Text>
+  </View>;
+}
+
 export function ShiftCard({conflict,showTraining,item, data, busy, singleDay, expanded, toggle, onAction, highlight, showSwap, submit, retry}) {
   const s = useTheme();
   const job = item.work || item;
@@ -66,31 +74,30 @@ export function ShiftCard({conflict,showTraining,item, data, busy, singleDay, ex
       onPress={() => onAction(item, key)} />;
   }
   const equipment = job.equipment || job.equipmentPolicy?.items || [];
+  const location = [job.siteName,job.location !== job.siteName && job.location].filter(Boolean).join(' · ');
   const details = <>
-    <View style={[s.between,{flexWrap:'wrap',marginBottom:posting ? 3 : 5}]}>
-      <Text style={s.dim}>{!singleDay && dateText(job.date,'history')}{job.jobNumber ? (singleDay ? '#' : ' · #') + job.jobNumber : ''}</Text>
-      <Badge text={badge} warm={warm}/>
+    {!singleDay && <Text style={s.dim}>{dateText(job.date,'history')}</Text>}
+    <View style={[s.between,{flexWrap:'wrap',rowGap:6}]}>
+      <Text style={[s.active,{fontSize:job.end < job.start ? 20 : 23,fontWeight:'700',letterSpacing:-0.5,fontVariant:['tabular-nums']}]}>{shiftTime(job)}</Text>
+      <Badge info={!warm && (posting || job.status === 'completed')} text={badge} warm={warm}/>
     </View>
-    <View style={s.row}>
-      <Text style={[s.title,s.flex]}>{clientName(data,job)}</Text>
-      {!posting && !invited && <Button title="Site instructions" accessibilityState={{expanded}}
-        accessibilityHint={clientName(data, job) + ', ' + job.role + ', ' + shiftTime(job)}
-        style={{minHeight:26,minWidth:44,marginRight:-12}} hitSlop={{top:9,bottom:9}} onPress={toggle}>
-        <View style={{transform:[{rotate:expanded ? '-90deg' : '90deg'}]}}><Icon name="Next" size={16} color={s.dim.color}/></View>
-      </Button>}
-    </View>
-    <Text style={s.body}>{job.role}</Text>
-    <Text style={[s.active,{fontSize:23,fontWeight:'800',marginTop:posting ? 3 : 5,fontVariant:['tabular-nums']}]}>{shiftTime(job)}</Text>
     {(expanded || job.end < job.start || (job.timeZone && job.timeZone !== 'Pacific/Auckland')) &&
       <Text style={s.note}>{job.end < job.start ? 'Ends ' + dateText(addDays(job.date,1)) + ' · ' : ''}
         {job.timeZone?.replace(/_/g,' ') || 'Worksite local time'}</Text>}
-    <Text style={s.note}>{[job.siteName,job.location !== job.siteName && job.location,posting && !equipment.length && job.summary].filter(Boolean).join(' · ')}{posting && equipment.map(e => ' · '+e.name+', '+supplies[e.supply]).join('')}</Text>
-    {(!posting || equipment.length > 0) && !!job.summary && <Text style={s.note}>{job.summary}</Text>}
-    {!posting && equipment.map((e,i) => <Text style={s.note} key={i}>{e.quantity > 1 ? e.quantity + ' × ' : ''}{e.name} · {supplies[e.supply]}</Text>)}
+    <View style={[s.between,{flexWrap:'wrap',marginTop:2,rowGap:4}]}>
+      <Text style={[s.title,{flexShrink:1}]}>{clientName(data,job)}</Text>
+      {!!job.jobNumber && <Text style={[s.dim,{fontVariant:['tabular-nums']}]}>#{job.jobNumber}</Text>}
+    </View>
+    <DetailRow icon="Briefcase">{job.role}</DetailRow>
+    {!!location && <DetailRow icon="Pin">{location}</DetailRow>}
+    {!!job.summary && <Text style={s.note}>{job.summary}</Text>}
+    {equipment.map((item,index)=><DetailRow icon="Gear" key={index}>
+      {[item.quantity > 1 ? item.quantity+' × '+item.name : item.name,supplies[item.supply]].filter(Boolean).join(' · ')}
+    </DetailRow>)}
   </>;
-  const summary = posting || invited ? <View style={{gap:1}}>{details}</View> :
-    <Pressable accessible={false} style={{gap:2}} onPress={toggle}>{details}</Pressable>;
-  return <Transition style={[s.card,posting && {gap:8,paddingVertical:14}]}>
+  const summary = posting || invited ? <View style={{gap:5}}>{details}</View> :
+    <Pressable accessible={false} style={{gap:5}} onPress={toggle}>{details}</Pressable>;
+  return <Transition style={[s.card,{gap:10,paddingHorizontal:18,paddingVertical:15}]}>
     {highlight ? highlight(summary) : summary}
     {!!conflict && <View style={{gap:4}}>
       <Text style={s.bold}>Training overlap · {conflict.title}</Text>
@@ -98,8 +105,16 @@ export function ShiftCard({conflict,showTraining,item, data, busy, singleDay, ex
       <Button title="View training" type="soft" onPress={showTraining}/>
     </View>}
     {!posting && !invited && <>
-      {submit && <Travel key={[job.id,job.revision,job.arrivalUpdate?.at].join('/')} job={job} data={data} busy={busy} submit={submit} retry={retry} />}
+      <View style={{borderTopColor:s.line.backgroundColor,borderTopWidth:1,marginBottom:-9}}>
+        <Button title="Site instructions" accessibilityState={{expanded}}
+          accessibilityHint={clientName(data, job) + ', ' + job.role + ', ' + shiftTime(job)}
+          style={[s.between,{paddingHorizontal:0,paddingTop:5}]} onPress={toggle}>
+          <Text style={[s.label,s.flex]}>Site instructions</Text>
+          <Icon name={expanded ? 'Up' : 'Down'} color={s.label.color} size={18}/>
+        </Button>
+      </View>
       {expanded && <Transition style={{gap:8}}><Arrival job={job} client={client}/></Transition>}
+      {submit && <Travel key={[job.id,job.revision,job.arrivalUpdate?.at].join('/')} job={job} data={data} busy={busy} submit={submit} retry={retry} />}
     </>}
     {offered && !!job.offerId && <>
       {job.started && <Text style={s.note}>This shift has started. Check the arrival instructions before accepting the remaining hours.</Text>}

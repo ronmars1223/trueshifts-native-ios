@@ -1,6 +1,6 @@
 import React from 'react';
 import {render,fireEvent,screen,act} from '@testing-library/react-native';
-import App from '../App';
+import App from '../testSupport/StaffFixtureApp';
 import {prepareForm} from '../src/pages/SiteActions/requiredForms';
 
 jest.mock('react-native-safe-area-context', () => {

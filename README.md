@@ -2,13 +2,21 @@
 
 React Native 0.84.1 with JavaScript. Edit `App.js` and the files in `src/`. The Swift host starts React Native. Each app repository installs and runs independently. Keep changes to the matching JS files, fixtures and tests in sync between repositories.
 
+## Current app · build 6
+
+[App.js](App.js) opens [Staff sign in](src/pages/Login/Login.js) on every launch, including notification taps. Mobile authentication is pending backend approval. Use only fictional input for testing. The form validates locally, clears the password on submit or help, and clears both fields when the app leaves the foreground. Recovery and web sign-in explain how to use the agency invitation. No credentials are sent or persisted.
+
+The staff screens below are preserved for integration. Only [the Jest fixture](testSupport/StaffFixtureApp.js) loads the fictional workspace. Run `npm test` for login and staff regression coverage. The native UI tests check the signed-out app. Previous device scripts for fictional accounts are archived in [testSupport/native](testSupport/native).
+
 ## Find a page
 
 Start in [src/pages](src/pages). The two apps use the same folder names. Each folder contains the screen and any controls or logic used only by that feature.
 
 | Feature | Main file |
 | --- | --- |
+| Staff sign in | [Login/Login.js](src/pages/Login/Login.js) |
 | My shifts, offers, swaps and changes | [Shifts/Today.js](src/pages/Shifts/Today.js) |
+| Week selector and shift menu | [Shifts/WeekPanel.js](src/pages/Shifts/WeekPanel.js) and [Shifts/ShiftMenu.js](src/pages/Shifts/ShiftMenu.js) |
 | Open work and travel | [Shifts/OpenWork.js](src/pages/Shifts/OpenWork.js) and [Shifts/Travel.js](src/pages/Shifts/Travel.js) |
 | Hours and history | [Hours/HoursScreen.js](src/pages/Hours/HoursScreen.js) and [Hours/HoursHistory.js](src/pages/Hours/HoursHistory.js) |
 | Inbox | [Inbox/InboxScreen.js](src/pages/Inbox/InboxScreen.js) |
@@ -26,14 +34,10 @@ Start in [src/pages](src/pages). The two apps use the same folder names. Each fo
 | Guides and tour | [Help/Help.js](src/pages/Help/Help.js) and [Help/Tour.js](src/pages/Help/Tour.js) |
 | Open web backup | [WebBackup/BackupSheet.js](src/pages/WebBackup/BackupSheet.js) |
 
-[App.js](App.js) starts the demo. [Today.js](src/pages/Shifts/Today.js) manages the active route and More menu. [Navigation](src/navigation) contains the tab bar, More screen layout and approval demo page registry.
+In the test fixture, [Today.js](src/pages/Shifts/Today.js) manages the active route and More menu. [Navigation](src/navigation) contains the tab bar, More screen layout and approval demo page registry.
 
 Use [components](src/components) for reusable UI and motion, [shared](src/shared) for rules used by multiple screens, [services](src/services) for session, storage and notification helpers, and [demo](src/demo) for fictional data and simulated services. Tests live in [__tests__](__tests__).
 
-
-## Staff ticket review
-
-Open **More** for weekly earnings, availability, leave, hours history, pay, site actions and incident drafts. Try **Demo → Overnight travel** for the optional travel update. See [the review guide](NATIVE-REVIEW.md) for the feature map, fictional examples, local backend tests and remaining release checks. This preview never sends requests to a real agency.
 
 ## Run on macOS
 
@@ -50,11 +54,16 @@ npm run ios
 
 To pick a simulator, use `npm run ios -- --simulator "iPhone 17e"` with a name installed in Xcode. Run `bash ci.sh` for the bundled simulator UI tests. Set `IOS_SIMULATOR_ID` to select a specific simulator.
 
-The CLI normally opens Metro. If needed, run `npm start` in a separate terminal in this repository. Stop Metro with Control-C before switching repositories, since both use port 8081. The preview uses `example.trueshifts.preview` and build 4. Use a test device for development.
+The CLI normally opens Metro. If needed, run `npm start` in a separate terminal in this repository. Stop Metro with Control-C before switching repositories, since both use port 8081. The preview uses `example.trueshifts.preview` and build 6. Use a test device for development.
+
+<details>
+<summary>Archived staff workflows from the previous demo</summary>
+
+These steps and [review notes](NATIVE-REVIEW.md) describe the old fictional workspace. The current app has no demo menu or worker selector.
 
 ## Native 03 · TS-ACA643CFFE9B
 
-The preview starts on Jamie's fictional Saturday, 19 December 2026. **My week** groups shifts by the worksite start date. Tap **Site instructions** for entrance details, directions and any shared contact. Directions open the system handler for Apple Maps or Google Maps. Demo contacts are fictional.
+The preview starts on Jamie's fictional Saturday, 19 December 2026. Use the shift view menu beside the bell to switch between My week, Upcoming, Offers, Open work, Swaps and Changes. **My week** groups shifts by the worksite start date. Tap **Site instructions** for entrance details, directions and any shared contact. Directions open the system handler for Apple Maps or Google Maps. Demo contacts are fictional.
 
 - Check both Saturday clients and Sunday's overnight job. Use the arrows for seven-day jumps and **Today** to return.
 - In **Offers**, accept Tuesday's shift and decline Thursday's. Confirm the decline, then check **Upcoming** and **Changes**.
@@ -106,11 +115,13 @@ On **My shifts** tap **Start guided tour** or **Videos & guides**. Both are also
 
 Tour storage contains a step ID or `done` per workspace and worker. The preview uses the fictional workspace `test-company`. On live integration, pass the verified workspace and worker IDs to the keyed screen and use the approved worker origin. The demo menu is for testing only.
 
+</details>
+
 ## Live integration still required
 
-The preview uses fictional data in `src/demo/demo.js` and `src/demo/rosterDemo.js`. No hosted sign-in, live worker data or agency submissions are enabled. For Native 04, replace `src/demo/hourDemo.js` with the approved worker transport and server snapshots. Use verified workspace and worker scope, the server draft binding and authoritative clock events. Recheck current eligibility and sheet revisions. Keep the demo review and time controls out of live builds.
+The test fixture uses fictional data in `src/demo/demo.js` and `src/demo/rosterDemo.js`. No hosted sign-in, live worker data or agency submissions are enabled. For Native 04, replace `src/demo/hourDemo.js` with the approved worker transport and server snapshots. Use verified workspace and worker scope, the server draft binding and authoritative clock events. Recheck current eligibility and sheet revisions. Keep the demo review and time controls out of live builds.
 
-- When Native 02 is ready, replace the demo selector and service with a verified session. Bind `createProfile().connect(workerId, send)` in `src/pages/Profile/performance.js` to the authenticated worker. The async transport accepts method, path and optional body and returns `{status, data}`.
+- When Native 02 is ready, connect the login form to the agreed session exchange and route only verified workers to their own records. Bind `createProfile().connect(workerId, send)` in `src/pages/Profile/performance.js` to the authenticated worker. The async transport accepts method, path and optional body and returns `{status, data}`.
 - Use the worker and server date from `GET /api/workspace`. Send only `id` and `concern` to `POST /api/ratings/concern`. Reconcile conflicts or uncertain delivery with one GET. Never automatically replay a concern.
 - Clear all worker state on logout, workspace change or loss of access. Revalidate on resume. Keep private data out of logs, disk caches, saved navigation state and notifications.
 - Verify two Test Company workers on the same assignment, agency responses, duplicate prevention, privacy after switching and VoiceOver on a physical device before closing the ticket.

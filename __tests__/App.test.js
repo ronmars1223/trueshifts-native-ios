@@ -1,6 +1,6 @@
 import React from 'react';
 import {act, render, screen, fireEvent} from '@testing-library/react-native';
-import App from '../App';
+import App from '../testSupport/StaffFixtureApp';
 
 jest.mock('react-native-safe-area-context', () => {
   const {View} = require('react-native');
@@ -77,6 +77,7 @@ test('week paging, overnight date and confirmed-only contact', async () => {
   expect(screen.getByLabelText('Call site contact')).toBeTruthy();
   tap('Sunday, 20 December, 1 shift');
   expect(screen.getByText(/Ends Monday, 21 December/)).toBeTruthy();
+  tap('Shift views');
   tap('Offers');
   tap('Site instructions');
   expect(screen.queryByLabelText('Call site contact')).toBeNull();
@@ -86,6 +87,7 @@ test('week paging, overnight date and confirmed-only contact', async () => {
 test('review and cancel a decline, then accept one offer and decline the other', async () => {
   render(<App />);
   await act(async () => {});
+  tap('Shift views');
   tap('Offers');
   tap('Decline shift');
   tap('Cancel');
@@ -98,6 +100,7 @@ test('review and cancel a decline, then accept one offer and decline the other',
   tap('Confirm decline shift');
   await screen.findByText('No offers awaiting a reply');
   expect(screen.getByText('Harbour Logistics · 24 Dec 2026 · 09:00 – 15:00')).toBeTruthy();
+  tap('Shift views');
   tap('Upcoming');
   expect(screen.getByText('11:00 – 16:00')).toBeTruthy();
   expect(screen.queryByText('09:00 – 15:00')).toBeNull();
@@ -117,6 +120,7 @@ test('a filled offer refreshes and a cancelled offer leaves no buttons', async (
   await screen.findByText('Shift cancelled');
   expect(screen.queryByLabelText('Accept shift')).toBeNull();
   expect(screen.queryByLabelText('Decline shift')).toBeNull();
+  tap('Shift views');
   tap('Changes');
   expect(screen.getByText('Offer filled elsewhere')).toBeTruthy();
   expect(screen.getByText('Shift cancelled')).toBeTruthy();
@@ -125,6 +129,7 @@ test('a filled offer refreshes and a cancelled offer leaves no buttons', async (
 test('swap and open work forms validate input and respect worker changes', async () => {
   render(<App />);
   await act(async () => {});
+  tap('Shift views');
   tap('Swaps');
   tap('Request swap');
   expect(screen.getByLabelText('Confirm request swap')).toBeDisabled();
@@ -134,6 +139,7 @@ test('swap and open work forms validate input and respect worker changes', async
   tap('Withdraw swap request');
   tap('Confirm withdraw swap request');
   await screen.findByText('Swap request withdrawn');
+  tap('Shift views');
   tap('Open work');
   tap('Request shift');
   fireEvent.changeText(screen.getByLabelText('Note for the agency (optional)'),'Available');
@@ -142,9 +148,11 @@ test('swap and open work forms validate input and respect worker changes', async
   tap('Demo');
   tap('Alex Chen');
   await act(async () => {});
+  tap('Shift views');
   tap('Open work');
   expect(screen.getByText('No available shifts right now')).toBeTruthy();
   expect(screen.queryByText('Sent for review')).toBeNull();
+  tap('Shift views');
   tap('Swaps');
   expect(screen.queryByLabelText('Accept swap')).toBeNull();
 });

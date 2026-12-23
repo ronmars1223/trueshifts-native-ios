@@ -1,5 +1,7 @@
 # True Shifts staff review · iOS and Android
 
+> Historical review of fictional data. Build 6 opens only the signed-out login page. See [README](README.md) for current tests.
+
 Local preview 0.1.0 (4) · 19 December 2026 · Test Company fictional fixtures
 
 Both projects use the same React Native JavaScript. The [worker handover](https://github.com/ashleytrice2006/trueshifts/blob/c69cf0511dbc0fa979f215a6070e7d4d004bc415/NATIVE-HANDOVER.md) and [worker routes](https://github.com/ashleytrice2006/trueshifts/blob/c69cf0511dbc0fa979f215a6070e7d4d004bc415/public/worker-app.js) at c69cf05 are the reference. Operations-upgrade deployment is unconfirmed. All six tickets remain open for hosted or physical acceptance. No credentials or production data belong in this build.

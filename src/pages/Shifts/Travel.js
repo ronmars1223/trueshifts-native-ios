@@ -13,13 +13,14 @@ export function Travel({job,data,busy,submit,retry}) {
   if (!arrivalRequest(data,job,{state:'travelling'})) return null;
   const current = job.arrivalUpdate;
   const eta = current?.eta && DateTime.fromISO(current.eta,{zone:job.timeZone || 'Pacific/Auckland'});
-  return <Transition changesOnly screen={state} style={{gap:8}}>
-    <Text style={[s.bold,{fontSize:13}]}>{current ? statuses[current.state] : 'Travel status · Optional'}
+  return <Transition changesOnly screen={state} style={{gap:9}}>
+    <Text style={[s.bold,{fontSize:13,color:s.dim.color}]}>{current ? statuses[current.state] : 'Travel status · Optional'}
       {eta?.isValid ? ' · ETA '+eta.toFormat('ccc HH:mm')+' at site' : ''}</Text>
     {!state && retry && <Button title="Retry travel update" type="primary" onPress={() => {set(null); choose(retry);}}/>}
     {!state ? <View style={s.wrap}>
       {Object.keys(statuses).filter(k => current || k !== 'clear').map(k =>
         <Button key={k} type="soft" disabled={busy} title={statuses[k]}
+          style={{flexBasis:128,flexGrow:1,minHeight:46,paddingHorizontal:10}}
           onPress={() => {choose(k); set(null);}} />)}
     </View> : <>
       <Text accessibilityRole="header" style={s.title}>{statuses[state]}</Text>

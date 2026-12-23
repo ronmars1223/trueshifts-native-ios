@@ -11,8 +11,10 @@ import {Profile} from '../Profile/Profile';
 import {Icon} from '../../components/Icon';
 import {Scene, Transition} from '../../components/Motion';
 import {Navigation} from '../../navigation/Navigation';
+import {ShiftMenu} from './ShiftMenu';
+import {WeekPanel} from './WeekPanel';
 import {OpenWork} from './OpenWork';
-import {Button, Chip, ChoiceStrip, TintedText, Menu, useTheme} from '../../components/ui';
+import {Button, Menu, useTheme} from '../../components/ui';
 import {addDays, dateText, jobs, roster, upcoming} from './roster';
 import {rosterDemo} from '../../demo/rosterDemo';
 import {ConfirmAction, ShiftCard} from './ShiftCard';
@@ -46,7 +48,6 @@ export function Today({route,go,changeAccount, worker, workspace, switchWorker, 
   const {data, busy, notice, detail, retry} = useSyncExternalStore(store.subscribe, store.get);
   const [selected, setDay] = useState(roster.today);
   const [first, setFirst] = useState(roster.today);
-  const week = Array.from({length: 7}, (_, i) => addDays(first, i));
   const [expanded, expand] = useState(null);
   const [pending, confirm] = useState(null);
   const [tab, setTab] = useState('My week');
@@ -90,12 +91,13 @@ export function Today({route,go,changeAccount, worker, workspace, switchWorker, 
   const offset = useRef(0);
   const position = useRef(0);
   const {width, height, fontScale} = useWindowDimensions();
-  const dayWidth = Math.max(44, Math.floor((Math.min(width, 620) - 74) / 7), Math.ceil(37 * fontScale));
+  const contentWidth = Math.min(width,620) - 36;
+  const stackedHeader = contentWidth < 158 + 131 * fontScale;
+  const compactHeader = !stackedHeader && contentWidth < 154 + 197 * fontScale;
   const list = data ? jobs(data, selected) : [];
   const offers = data ? upcoming(data, 'offered') : [];
   const confirmed = data ? upcoming(data, 'confirmed') : [];
   const changes = data?.inbox.filter(n => ['shift','current-offer','cover'].includes(n.group)) || [];
-  const tabs = ['My week', 'Upcoming', 'Offers', 'Open work', 'Swaps', 'Changes'];
   const counts = {'Offers':offers.length, 'Open work':data?.openWork.filter(i => i.canRequest).length,
     'Swaps':data?.swaps.length};
   const events = ['Fill next offer elsewhere', 'Cancel next offer', 'Change next shift','Require vest for offer','Overnight travel'];
@@ -229,19 +231,27 @@ export function Today({route,go,changeAccount, worker, workspace, switchWorker, 
         onContentSizeChange={center}
         scrollEnabled={!active} pointerEvents={active ? 'none' : 'auto'}
         accessibilityElementsHidden={!!active} importantForAccessibility={active ? 'no-hide-descendants' : 'auto'}>
-        <View ref={body} collapsable={false} style={[s.inset, {gap: 13, width: '100%', maxWidth: 620, alignSelf: 'center'}]}>
-          <View style={[s.between, {paddingVertical:8}]}>
-            <Text style={[s.big,s.flex]} accessibilityRole="header">My shifts</Text>
-            <Button type="circle" title="Notifications" accessibilityHint={total + ' unread. Opens Inbox'} onPress={() => go('Inbox')}>
-              <Icon name="Bell" color={s.chipLabel.color}/>
-              {!!total && <Text style={{position:'absolute',right:-1,top:-1,borderRadius:10,minWidth:17,paddingHorizontal:3,paddingVertical:2,overflow:'hidden',
-                backgroundColor:'#C94B31',color:'white',fontWeight:'800',fontSize:11,textAlign:'center'}}>{total}</Text>}
-            </Button>
-            <Spot id="profile" {...spot}>
-              <Button title="My profile" onPress={openProfile} style={s.profileIcon}>
-                <Text style={[s.label,s.light]}>{worker.name.split(' ').map(p => p[0]).join('')}</Text>
+        <View ref={body} collapsable={false} style={[s.inset,{gap:12,paddingHorizontal:18,width:'100%',maxWidth:620,alignSelf:'center'}]}>
+          <View style={[s.between,{paddingTop:10,paddingBottom:2},stackedHeader && {flexDirection:'column',alignItems:'stretch'}]}>
+            <View style={!stackedHeader && s.flex}>
+              <Text style={[s.big,{fontSize:29}]} accessibilityRole="header">My shifts</Text>
+              {compactHeader && data && mode === 'Roster' && <Text style={s.dim}>{tab}</Text>}
+            </View>
+            <View style={[s.row,stackedHeader && {justifyContent:'flex-end',flexWrap:'wrap'}]}>
+              {!!data && mode === 'Roster' && <ShiftMenu key={width+'x'+height} value={tab}
+                compact={compactHeader} counts={counts} disabled={busy} onChange={navigate}/>}
+              <Button type="circle" title="Notifications" accessibilityHint={total + ' unread. Opens Inbox'} onPress={() => go('Inbox')}>
+                <Icon name="Bell" color={s.chipLabel.color}/>
+                {!!total && <Text maxFontSizeMultiplier={1.3} style={{position:'absolute',right:-2,top:-2,borderRadius:12,minWidth:18,
+                  paddingHorizontal:4,lineHeight:18,overflow:'hidden',backgroundColor:'#BE432F',color:'#FFF',fontWeight:'800',
+                  fontSize:11,textAlign:'center'}}>{total}</Text>}
               </Button>
-            </Spot>
+              <Spot id="profile" {...spot}>
+                <Button title="My profile" onPress={openProfile} style={s.profileIcon}>
+                  <Text maxFontSizeMultiplier={1.35} style={[s.label,s.light]}>{worker.name.split(' ').map(p => p[0]).join('')}</Text>
+                </Button>
+              </Spot>
+            </View>
           </View>
       {!data ? <Transition style={s.card}>
           <Text style={s.body} accessibilityRole="alert">{notice}</Text>
@@ -261,61 +271,33 @@ export function Today({route,go,changeAccount, worker, workspace, switchWorker, 
           </Transition>
         </View> :
         <>
-          <ChoiceStrip
-            style={{marginRight:-20}} contentContainerStyle={[s.row,{paddingRight:20}]}>
-            {tabs.map(name => <Chip key={name} title={name} count={counts[name]} disabled={busy}
-              selected={name === tab} onPress={() => navigate(name)} />)}
-          </ChoiceStrip>
           <Scene style={{gap:12}} screen={tab + selected + mode}>
             {!!notice && <Transition style={[s.card,{padding:14,gap:4}]}>
               <Text style={s.label} accessibilityLiveRegion="polite">{notice}</Text>
               {!!detail && <Text style={s.note}>{detail}</Text>}
             </Transition>}
             {tab === 'My week' && <>
-              <Transition style={[s.hero, {paddingTop:4,paddingBottom:16,paddingHorizontal:8,gap:0}]}>
-                <View style={[s.between,{marginHorizontal:-8,gap:0}]}>
-                  <Button title="Previous 7 days" onPress={() => {
-                    setFirst(addDays(first,-7)); select(addDays(selected,-7));
-                  }}><Text style={[s.title,s.selectedLabel]}>‹</Text></Button>
-                  <View style={{flex:1,alignItems:'center'}}>
-                    <Text style={[s.bold,{fontSize:14,color:s.body.color,textAlign:'center'}]}><Text>{dateText(selected)}</Text> · Worksite time</Text>
-                  </View>
-                  <Button title="Next 7 days" onPress={() => {
-                    setFirst(addDays(first,7)); select(addDays(selected,7));
-                  }}><Text style={[s.title,s.selectedLabel]}>›</Text></Button>
+              <WeekPanel first={first} selected={selected} data={data} select={select} setFirst={setFirst}>
+                {days=><Spot id="day" {...spot}>{days}</Spot>}
+              </WeekPanel>
+              <View style={[s.between,{marginTop:4,flexWrap:'wrap'}]}>
+                <View style={s.wrap}>
+                  <Text accessibilityRole="header" style={[s.title,{fontSize:21}]}>{selected === data.today ? 'Today' : dateText(selected,'weekday')}</Text>
+                  <Text style={s.note}>{list.length} {list.length === 1 ? 'shift' : 'shifts'}</Text>
                 </View>
-                <Spot id="day" {...spot}>
-                  <ChoiceStrip contentContainerStyle={{gap:3}}>
-                    {week.map(day => {
-                      const current = day === selected;
-                      const rows = jobs(data, day);
-                      const offered = rows.filter(j => j.status === 'offered').length;
-                      const count = rows.length - offered;
-                      const color = current ? s.light.color : s.body.color;
-                      const label = [dateText(day), count && count + (count === 1 ? ' shift' : ' shifts'),
-                        offered && offered + (offered === 1 ? ' offer' : ' offers'), !rows.length && 'No shifts'].filter(Boolean).join(', ');
-                      return <Button key={day} title={label} accessibilityState={{selected: current}} onPress={() => select(day)}
-                        style={{backgroundColor:current ? s.primary.backgroundColor : s.card.backgroundColor,width:dayWidth,
-                          borderRadius:24,paddingHorizontal:0,paddingVertical:9,gap:3}}>
-                        <TintedText style={[s.label,{fontSize:12,fontWeight:'400'}]} color={color}>{dateText(day,'short')}</TintedText>
-                        <TintedText style={s.bold} color={color}>{Number(day.slice(-2))}</TintedText>
-                        <View style={{flexDirection:'row',height:4,gap:3}}>
-                          {!!count && <View style={{width:4,height:4,borderRadius:2,backgroundColor: current ? '#FFFFFF' : '#1F6B4A'}} />}
-                          {!!offered && <View style={{width:4,height:4,borderRadius:2,backgroundColor:current ? '#FFF3D6' : '#7A5A12'}} />}
-                        </View>
-                      </Button>;
-                    })}
-                  </ChoiceStrip>
-                </Spot>
-              </Transition>
-              <View style={[s.between,{marginTop:10}]}>
-                <Text style={s.title}>{selected === data.today ? 'Today' : dateText(selected,'short')}</Text>
-                {selected !== data.today && <Button title="Today" type="soft" onPress={() => {
-                  setFirst(data.today); select(data.today);
-                }} />}
-                <Text style={s.note}>{list.length} {list.length === 1 ? 'shift' : 'shifts'}</Text>
+                {selected === data.today ?
+                  <View style={[s.row,{gap:5}]}>
+                    <Icon name="Hours" size={15} color={s.dim.color}/>
+                    <Text style={s.dim}>Worksite time</Text>
+                  </View> :
+                  <Button title="Today" type="soft" onPress={() => {
+                    setFirst(data.today); select(data.today);
+                  }} />}
               </View>
-              {!list.length && <Text style={s.bold}>No shifts on this date</Text>}
+              {!list.length && <Transition style={[s.card,{alignItems:'center',paddingVertical:24}]}>
+                <Icon name="Shifts" size={26} color={s.dim.color}/>
+                <Text style={s.bold}>No shifts on this date</Text>
+              </Transition>}
               {cards(list)}
               <Button type="soft" title="Weekly earnings" onPress={() => go('Weekly earnings')}/>
               <View style={[s.wrap,{justifyContent:'space-between'}]}>
@@ -355,9 +337,14 @@ export function Today({route,go,changeAccount, worker, workspace, switchWorker, 
     </>;
   }
   return <View style={s.flex}>
-    {route === 'Shifts' && <View style={[s.between,{paddingHorizontal:18,backgroundColor:s.hero.backgroundColor}]}>
-      <Text style={[s.dim,s.flex]}>True Shifts Demo</Text>
-      <Button title="Open web backup" disabled={!!active} style={{maxWidth:'62%'}} onPress={openBackup}/>
+    {route === 'Shifts' && <View style={{backgroundColor:s.hero.backgroundColor}}>
+      <View style={[s.between,{alignSelf:'center',width:'100%',maxWidth:620,paddingHorizontal:18,flexWrap:'wrap'}]}>
+        <Text style={s.dim}>True Shifts Demo</Text>
+        <Button title="Open web backup" disabled={!!active} style={[s.row,{gap:5,paddingHorizontal:0}]} onPress={openBackup}>
+          <Text style={[s.label,s.selectedLabel,{fontSize:13,flexShrink:1}]}>Open web backup</Text>
+          <Icon name="External" size={15} color={s.selectedLabel.color}/>
+        </Button>
+      </View>
     </View>}
     <Scene screen={route === 'Shifts' ? mode : route} style={s.flex}>{destination()}</Scene>
     <Navigation disabled={savingHours || (route === 'Inbox' && messages.busy)} route={route} active={active} visit={go} openMore={() => setMore(true)}

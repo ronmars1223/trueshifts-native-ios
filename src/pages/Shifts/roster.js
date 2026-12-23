@@ -11,6 +11,7 @@ export function dateText(date, style = 'full') {
   const d = new Date(date + 'T00:00:00Z');
   const day = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()];
   const month = ['January','February','March','April','May','June','July','August','September','October','November','December'][d.getUTCMonth()];
+  if (style === 'weekday') return day;
   if (style === 'short') return day.slice(0, 3);
   if (style === 'history') return `${d.getUTCDate()} ${month.slice(0, 3)} ${d.getUTCFullYear()}`;
   return `${day}, ${d.getUTCDate()} ${month}`;

@@ -1,8 +1,9 @@
 import React from 'react';
 import {AccessibilityInfo, Animated} from 'react-native';
 import {act,fireEvent,render,screen} from '@testing-library/react-native';
-import App from '../App';
-import {theme} from '../src/components/ui';
+import App from '../testSupport/StaffFixtureApp';
+import {Theme,theme} from '../src/components/ui';
+import {ShiftMenu} from '../src/pages/Shifts/ShiftMenu';
 
 jest.mock('react-native-safe-area-context', () => {
   const {View} = require('react-native');
@@ -14,6 +15,7 @@ const flush = () => act(async () => {});
 test('open work chips and sheet narrow jobs without making a request', async () => {
   render(<App/>);
   await flush();
+  tap('Shift views');
   tap('Open work');
   tap('This week');
   expect(screen.queryByText('Stock Controller')).toBeNull();
@@ -81,6 +83,7 @@ test('sheet and navigation skip animations when reduced motion is enabled', asyn
   try {
     render(<App/>);
     await flush();
+    tap('Shift views');
     fireEvent(screen.getByLabelText('Upcoming'),'pressIn');
     fireEvent(screen.getByLabelText('Upcoming'),'pressOut');
     tap('Upcoming');
@@ -128,6 +131,7 @@ test('cards enter and chips ease their color and press scale when motion is allo
     const animations = () => timing.mock.calls.map(([,config]) => config);
     expect(animations()).toContainEqual(expect.objectContaining({toValue:1,duration:280,useNativeDriver:true}));
     timing.mockClear();
+    tap('Shift views');
     const chip = screen.getByLabelText('Upcoming');
     fireEvent(chip,'pressIn');
     expect(animations()).toContainEqual(expect.objectContaining({toValue:0.97,useNativeDriver:true}));
@@ -135,6 +139,8 @@ test('cards enter and chips ease their color and press scale when motion is allo
     fireEvent(chip,'pressOut');
     expect(animations()).toContainEqual(expect.objectContaining({toValue:1,duration:140}));
     tap('Upcoming');
+    expect(screen.getByText('Upcoming shifts')).toBeTruthy();
+    tap('Shift views');
     expect(screen.getByLabelText('Upcoming').props.accessibilityState.selected).toBe(true);
   } finally {timing.mockRestore();}
 });
@@ -186,4 +192,39 @@ test('turning on Reduce Motion during dismissal finishes the selected action onc
     listeners.mockRestore();
     timing.mockRestore();
   }
+});
+
+test('shift popup retains the active view on dismissal and only switches on selection', () => {
+  const onChange = jest.fn();
+  const menu = disabled =>
+    <Theme.Provider value={theme(false)}>
+      <ShiftMenu value="Offers" disabled={disabled}
+        counts={{Offers:12,'Open work':2,Swaps:0}} onChange={onChange}/>
+    </Theme.Provider>;
+  const {rerender} = render(menu(false));
+  expect(screen.queryByLabelText('Open work')).toBeNull();
+  tap('Shift views');
+  for (const name of ['My week','Upcoming','Offers','Open work','Swaps','Changes']) {
+    expect(screen.getByLabelText(name).props.accessibilityState.selected).toBe(name === 'Offers');
+  }
+  expect(screen.getByText('12')).toBeTruthy();
+  expect(screen.queryByText('0')).toBeNull();
+  tap('Close shift views');
+  expect(screen.queryByLabelText('Open work')).toBeNull();
+  tap('Shift views');
+  fireEvent(screen.getByLabelText('Swaps'),'requestClose');
+  expect(screen.queryByLabelText('Open work')).toBeNull();
+  tap('Shift views');
+  tap('Offers');
+  expect(onChange).not.toHaveBeenCalled();
+  tap('Shift views');
+  tap('Open work');
+  expect(onChange).toHaveBeenCalledWith('Open work');
+  expect(screen.queryByLabelText('Open work')).toBeNull();
+  tap('Shift views');
+  rerender(menu(true));
+  expect(screen.getByLabelText('Shift views')).toBeDisabled();
+  expect(screen.queryByLabelText('Swaps')).toBeNull();
+  rerender(menu(false));
+  expect(screen.queryByLabelText('Swaps')).toBeNull();
 });
