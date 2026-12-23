@@ -63,6 +63,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     factory.startReactNative(
       withModuleName: "TrueShifts",
       in: window,
+      initialProperties: ["testBuild": Bundle.main.bundleIdentifier == "example.trueshifts.preview"],
       launchOptions: (UIApplication.shared.delegate as? AppDelegate)?.launchOptions
     )
   }

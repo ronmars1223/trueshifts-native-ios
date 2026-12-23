@@ -2,11 +2,16 @@
 
 React Native 0.84.1 with JavaScript. Edit `App.js` and the files in `src/`. The Swift host starts React Native. Each app repository installs and runs independently. Keep changes to the matching JS files, fixtures and tests in sync between repositories.
 
-## Current app · build 6
+## Current app · build 7
 
-[App.js](App.js) opens [Staff sign in](src/pages/Login/Login.js) on every launch, including notification taps. Mobile authentication is pending backend approval. Use only fictional input for testing. The form validates locally, clears the password on submit or help, and clears both fields when the app leaves the foreground. Recovery and web sign-in explain how to use the agency invitation. No credentials are sent or persisted.
+This internal preview offers two separate ways to test.
 
-The staff screens below are preserved for integration. Only [the Jest fixture](testSupport/StaffFixtureApp.js) loads the fictional workspace. Run `npm test` for login and staff regression coverage. The native UI tests check the signed-out app. Previous device scripts for fictional accounts are archived in [testSupport/native](testSupport/native).
+- **Open web backup** launches the Test Company worker site in the external browser. Activate invitations separately. Use the browser to sign in and sign out. The app never receives the browser password or session. Native account access still requires agreement with the backend owner on session handling.
+- **Open local shifts** reads the fictional Atlas Staffing worker roster from the local True Shifts server. Start the web repository with Node 22.14+ and `npm ci` on a clean checkout, then `npm run dev` with demo settings. Use the iPhone Simulator on the same Mac. A physical iPhone can use the hosted browser backup, but its loopback address does not reach your Mac.
+
+Use http://127.0.0.1:4178/roster on the Mac to check results. The app uses http://127.0.0.1:4179/api/workspace, accepts or declines one offered shift at a time and reads the roster again. Use **Refresh** on the other device. An uncertain response triggers a read only. The worker ID comes from the local, unsecured worker response only. Never point this adapter at a hosted workspace or add a database key. No local writes are copied to Test Company.
+
+The older login component remains the fallback outside the preview configuration. The staff fixture is still for Jest only. The full native staff workflow and push delivery are not connected to hosted accounts. Run `npm test` for regression coverage.
 
 ## Find a page
 
@@ -14,6 +19,7 @@ Start in [src/pages](src/pages). The two apps use the same folder names. Each fo
 
 | Feature | Main file |
 | --- | --- |
+| Preview and local schedule | [Login/Preview.js](src/pages/Login/Preview.js) and [Login/localWorker.js](src/pages/Login/localWorker.js) |
 | Staff sign in | [Login/Login.js](src/pages/Login/Login.js) |
 | My shifts, offers, swaps and changes | [Shifts/Today.js](src/pages/Shifts/Today.js) |
 | Week selector and shift menu | [Shifts/WeekPanel.js](src/pages/Shifts/WeekPanel.js) and [Shifts/ShiftMenu.js](src/pages/Shifts/ShiftMenu.js) |
@@ -54,7 +60,7 @@ npm run ios
 
 To pick a simulator, use `npm run ios -- --simulator "iPhone 17e"` with a name installed in Xcode. Run `bash ci.sh` for the bundled simulator UI tests. Set `IOS_SIMULATOR_ID` to select a specific simulator.
 
-The CLI normally opens Metro. If needed, run `npm start` in a separate terminal in this repository. Stop Metro with Control-C before switching repositories, since both use port 8081. The preview uses `example.trueshifts.preview` and build 6. Use a test device for development.
+The CLI normally opens Metro. If needed, run `npm start` in a separate terminal in this repository. Stop Metro with Control-C before switching repositories, since both use port 8081. The preview uses `example.trueshifts.preview` and build 7. Use a test device for development.
 
 <details>
 <summary>Archived staff workflows from the previous demo</summary>
